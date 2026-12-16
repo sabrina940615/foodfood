@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人檔案｜珍食友善</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/layout.css?v=10" />
+  <link rel="stylesheet" href="../css/profile.css?v=6" />
+</head>
+<body>
+  <!-- 頂部導覽列（與首頁一致） -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand-logo" aria-label="珍食友善 首頁">
+        <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+        <span>珍食友善</span>
+      </a>
+
+      <div class="nav-right-group">
+        <nav id="main-nav" class="main-nav" aria-label="主要導覽">
+          <a href="map.html" class="nav-link">惜食地圖</a>
+          <a href="ranking.html" class="nav-link">熱門排行榜</a>
+          <a href="community.html" class="nav-link">社群動態</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="post.html" class="btn-post-cta">
+            <span aria-hidden="true">+</span>
+            <span>發布貼文</span>
+          </a>
+
+          <a href="savings.html" class="header-icon-btn" aria-label="我的帳本">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
+              <line x1="2.5" y1="9.5" x2="21.5" y2="9.5"></line>
+              <text x="12" y="16.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">$</text>
+            </svg>
+            <span class="header-tooltip" role="tooltip">我的帳本</span>
+          </a>
+
+          <a href="favorites.html" class="header-icon-btn" aria-label="我的收藏">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+            </svg>
+            <span class="header-tooltip" role="tooltip">我的收藏</span>
+          </a>
+
+          <a href="profile.html" class="avatar-link is-active" aria-label="個人檔案" aria-current="page">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="9" r="4" fill="#135d66" />
+              <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="#135d66" />
+            </svg>
+            <span class="header-tooltip" role="tooltip">個人檔案</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-label="展開選單"
+            aria-expanded="false"
+            aria-controls="main-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container profile-main">
+    <!-- 個人檔案頂部卡片 -->
+    <section class="surface-card profile-hero-card" aria-label="個人資料摘要">
+      <div class="profile-avatar-wrap">
+        <div
+          id="profile-avatar-circle"
+          class="profile-avatar-circle"
+          role="button"
+          tabindex="0"
+          aria-label="更換個人頭像"
+        >
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <circle cx="50" cy="50" r="50" fill="#e2eff1" />
+            <!-- 衣服與領巾 -->
+            <path d="M22 98c2-17 14-26 28-26s26 9 28 26" fill="#215e57" />
+            <path d="M38 71l12 10 12-10-4 17-8 4-8-4-4-17z" fill="#6ac4c4" />
+            <path d="M46 84l8 10" stroke="#184742" stroke-width="2" stroke-linecap="round" />
+            <!-- 頸部與臉龐 -->
+            <rect x="44" y="61" width="12" height="14" rx="5" fill="#f7cfb7" />
+            <circle cx="50" cy="44" r="19" fill="#f9d8c3" />
+            <!-- 頭髮 -->
+            <path d="M29 44c0-15 9-25 22-25 13 0 21 9 21 24-2-7-6-10-12-12-7 4-15 4-23 0-4 2-6 7-8 13z" fill="#2e3136" />
+            <path d="M35 28c4-5 12-7 18-5" stroke="#454a52" stroke-width="2" stroke-linecap="round" />
+            <!-- 耳朵 -->
+            <circle cx="31" cy="47" r="4" fill="#f5c6ab" />
+            <circle cx="69" cy="47" r="4" fill="#f5c6ab" />
+            <!-- 圓框眼鏡與五官 -->
+            <circle cx="42.5" cy="46" r="6.2" stroke="#474c52" stroke-width="1.8" fill="rgba(255,255,255,0.22)" />
+            <circle cx="57.5" cy="46" r="6.2" stroke="#474c52" stroke-width="1.8" fill="rgba(255,255,255,0.22)" />
+            <line x1="48.7" y1="46" x2="51.3" y2="46" stroke="#474c52" stroke-width="1.8" />
+            <circle cx="42.5" cy="46" r="1.7" fill="#26292d" />
+            <circle cx="57.5" cy="46" r="1.7" fill="#26292d" />
+            <path d="M46.5 55c2.2 2.2 4.8 2.2 7 0" stroke="#c87867" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <button
+          type="button"
+          id="btn-open-avatar-picker"
+          class="btn-avatar-edit"
+          aria-label="更換個人頭像"
+          title="更換頭像"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <div class="profile-hero-body">
+        <div class="profile-name-row">
+          <h1 id="profile-nickname-heading" class="profile-nickname">台大公館惜食超人</h1>
+          <button type="button" id="btn-edit-nickname" class="btn-edit-nickname" aria-label="編輯暱稱">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>編輯暱稱</span>
+          </button>
+
+          <form id="nickname-edit-form" class="nickname-edit-form" hidden>
+            <input type="text" id="nickname-input" class="nickname-input" maxlength="20" aria-label="輸入新暱稱" />
+            <button type="submit" class="btn-inline-save">儲存</button>
+            <button type="button" id="btn-cancel-nickname" class="btn-inline-cancel">取消</button>
+          </form>
+        </div>
+
+        <div class="profile-hero-divider"></div>
+
+        <div id="profile-tags-grid" class="profile-tags-grid" aria-label="個人標籤與成就勳章">
+          <!-- 由 JS 渲染勳章 + 自訂標籤 + 新增按鈕 -->
+        </div>
+
+        <form id="custom-tag-form" class="custom-tag-inline-form" hidden>
+          <input
+            type="text"
+            id="custom-tag-input"
+            class="custom-tag-input"
+            placeholder="輸入新標籤（例：#師大夜巡隊）"
+            maxlength="18"
+            aria-label="新增自訂標籤"
+          />
+          <button type="submit" class="btn-inline-save">加入標籤</button>
+          <button type="button" id="btn-cancel-tag" class="btn-inline-cancel">取消</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 雙欄主體：左 過去發布文章 ｜ 右 我的收藏 & 我的帳本 -->
+    <section class="profile-content-grid" aria-label="個人動態與功能入口">
+      <div>
+        <div class="profile-posts-header">
+          <div class="profile-posts-title-row">
+            <h2 class="profile-section-title">過去發布文章</h2>
+            <span id="profile-posts-badge" class="profile-count-badge">2</span>
+          </div>
+          <p id="profile-posts-summary" class="profile-posts-subtitle">
+            共發布 14 則惜食通報，累計獲得 328 次感謝
+          </p>
+        </div>
+
+        <div id="profile-posts-list" class="profile-posts-list">
+          <!-- 由 JS 渲染過去發布文章卡片 -->
+        </div>
+      </div>
+
+      <aside class="profile-sidebar" aria-label="個人快捷入口">
+        <!-- 我的收藏摘要卡 -->
+        <article class="surface-card profile-side-card">
+          <div class="side-card-title-row">
+            <span class="side-card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+            </span>
+            <h3 class="side-card-title">我的收藏</h3>
+          </div>
+
+          <p id="side-fav-desc" class="side-card-desc">
+            目前儲存 8 樣常吃美味，隨時連動地圖查看庫存
+          </p>
+
+          <div class="side-stat-line">
+            <span id="side-fav-count" class="side-stat-big">8</span>
+            <span class="side-stat-unit">件品項</span>
+          </div>
+          <p id="side-fav-instock" class="side-sub-highlight">0 件周邊門市有存貨</p>
+
+          <a href="favorites.html" class="btn-side-outline">
+            <span>前往收藏清單</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <!-- 我的帳本摘要卡 -->
+        <article class="surface-card profile-side-card">
+          <div class="side-card-title-row">
+            <span class="side-card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
+                <line x1="2.5" y1="9.5" x2="21.5" y2="9.5"></line>
+                <text x="12" y="16.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">$</text>
+              </svg>
+            </span>
+            <h3 class="side-card-title">我的帳本</h3>
+          </div>
+
+          <p id="side-savings-desc" class="side-card-desc">
+            本月已自動累計省下 NT$ 2,340，搶救 28 份即期食品
+          </p>
+
+          <p id="side-savings-amount" class="side-savings-amount">NT$ 2,340</p>
+          <p id="side-savings-items" class="side-sub-muted">搶救 28 份即期食品</p>
+
+          <a href="savings.html" class="btn-side-outline">
+            <span>檢視省錢帳本</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <!-- 貼文詳情彈窗 -->
+  <div id="profile-post-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="profile-modal-card">
+      <div class="profile-modal-head">
+        <h3 id="profile-modal-title" class="profile-modal-title">貼文詳情</h3>
+        <button type="button" id="btn-close-modal" class="btn-modal-close" aria-label="關閉貼文詳情">×</button>
+      </div>
+      <div id="profile-modal-body" class="profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 更換個人頭像彈窗 -->
+  <div id="avatar-picker-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
+    <div class="profile-modal-card avatar-modal-card">
+      <div class="profile-modal-head">
+        <h3 id="avatar-modal-title" class="profile-modal-title">更換個人頭像</h3>
+        <button type="button" id="btn-close-avatar-modal" class="btn-modal-close" aria-label="關閉頭像設定">×</button>
+      </div>
+
+      <div class="profile-modal-body">
+        <p class="avatar-section-label">預設頭像</p>
+        <div id="avatar-preset-grid" class="avatar-preset-grid" role="radiogroup" aria-label="預設頭像選擇">
+          <!-- 由 JS 渲染男生、女生、貓咪、狗狗 -->
+        </div>
+
+        <div class="avatar-divider"></div>
+
+        <p class="avatar-section-label">或自行上傳個人頭像</p>
+        <div class="avatar-upload-row">
+          <input type="file" id="avatar-file-input" accept="image/*" hidden />
+          <button type="button" id="btn-upload-avatar-file" class="btn-upload-avatar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>從電腦選擇照片</span>
+          </button>
+
+          <div id="avatar-custom-chip" class="avatar-custom-chip" hidden>
+            <img id="avatar-custom-preview-img" src="" alt="自訂頭像預覽" class="avatar-custom-mini" />
+            <span>已選取自訂照片</span>
+          </div>
+        </div>
+
+        <div class="avatar-modal-footer">
+          <button type="button" id="btn-cancel-avatar" class="btn-avatar-cancel">取消</button>
+          <button type="button" id="btn-save-avatar" class="btn-avatar-save">套用頭像</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁尾（與首頁一致） -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-title">
+            <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+            <span>珍食友善</span>
+          </div>
+          <p class="footer-tagline">讓每一份好食物，都能遇見珍惜它的人。</p>
+        </div>
+
+        <nav class="footer-links" aria-label="頁尾連結">
+          <a href="#about" onclick="FoodRescue.ui.showToast('關於珍食友善頁面建置中'); return false;">關於珍食友善</a>
+          <a href="#guide" onclick="FoodRescue.ui.showToast('使用說明頁面建置中'); return false;">使用說明</a>
+          <a href="#privacy" onclick="FoodRescue.ui.showToast('隱私權政策頁面建置中'); return false;">隱私權政策</a>
+          <a href="#contact" onclick="FoodRescue.ui.showToast('聯絡我們頁面建置中'); return false;">聯絡我們</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 珍食友善 Food Rescue Friendly</p>
+        <p>庫存與優惠以門市現場為準，出發前別忘了確認最新情報。</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data/mockData.js?v=17"></script>
+  <script src="../js/services/dataService.js?v=23"></script>
+  <script src="../js/components/common.js?v=16"></script>
+  <script src="../js/pages/profile.js?v=7"></script>
+</body>
+</html>

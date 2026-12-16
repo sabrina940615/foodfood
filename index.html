@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>珍食友善｜整合全台超商即期專區的惜食社群平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css?v=10" />
+  <link rel="stylesheet" href="css/home.css?v=15" />
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="珍食友善 首頁">
+        <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+        <span>珍食友善</span>
+      </a>
+
+      <div class="nav-right-group">
+        <nav id="main-nav" class="main-nav" aria-label="主要導覽">
+          <a href="pages/map.html" class="nav-link">惜食地圖</a>
+          <a href="pages/ranking.html" class="nav-link">熱門排行榜</a>
+          <a href="pages/community.html" class="nav-link">社群動態</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="pages/post.html" class="btn-post-cta">
+            <span aria-hidden="true">+</span>
+            <span>發布貼文</span>
+          </a>
+
+          <a href="pages/savings.html" class="header-icon-btn" aria-label="我的帳本">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
+              <line x1="2.5" y1="9.5" x2="21.5" y2="9.5"></line>
+              <text x="12" y="16.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">$</text>
+            </svg>
+            <span class="header-tooltip" role="tooltip">我的帳本</span>
+          </a>
+
+          <a href="pages/favorites.html" class="header-icon-btn" aria-label="我的收藏">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+            </svg>
+            <span class="header-tooltip" role="tooltip">我的收藏</span>
+          </a>
+
+          <a href="pages/profile.html" class="avatar-link" aria-label="個人檔案">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="9" r="4" fill="#135d66" />
+              <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="#135d66" />
+            </svg>
+            <span class="header-tooltip" role="tooltip">個人檔案</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-label="展開選單"
+            aria-expanded="false"
+            aria-controls="main-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 首頁主要內容區 -->
+  <main class="container home-main">
+    <!-- 1. Hero 搜尋與視覺區 -->
+    <section class="hero-section" aria-label="搜尋與品牌介紹">
+      <div class="surface-card hero-card">
+        <p class="hero-eyebrow">每一份好食物，都值得被珍惜。</p>
+        <h1 class="hero-title">今晚，搶救哪一道美味？</h1>
+
+        <form id="hero-search-form" class="hero-search-form" role="search">
+          <svg class="hero-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="hero-search-input"
+            class="hero-search-input"
+            placeholder="搜尋台北超商門市、品項（如：鮭魚飯糰、照燒雞腿便當）..."
+            aria-label="搜尋超商門市或即期食品品項"
+          />
+          <button
+            type="button"
+            id="hero-search-clear"
+            class="hero-search-clear"
+            aria-label="清除搜尋"
+          >
+            ✕
+          </button>
+          <button type="submit" id="hero-search-submit" class="btn-hero-search">
+            搜尋
+          </button>
+        </form>
+
+        <p class="hero-subtitle">
+          整合全台四大超商（7-11、全家、萊爾富、OK）即期優惠與社群回報，<br />
+          精省荷包、減少食物浪費。
+        </p>
+      </div>
+
+      <!-- 右側品牌插畫（提袋、飯糰、便當盒與葉片） -->
+      <div class="hero-illustration">
+        <img
+          src="assets/hero-illustration.png"
+          alt="珍食友善惜食餐點插畫"
+          width="315"
+          height="239"
+        />
+      </div>
+    </section>
+
+    <!-- 2. 中段雙欄：本週人氣排行榜 & 社群最新動態 -->
+    <section class="mid-grid" aria-label="排行榜與社群動態">
+      <!-- 本週人氣排行榜 -->
+      <div class="mid-column">
+        <h2 class="section-heading">
+          <svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-9-1 2-3 3-4 0Z"></path>
+            <path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"></path>
+          </svg>
+          <span>本週人氣排行榜</span>
+        </h2>
+
+        <div class="surface-card ranking-card">
+          <ul id="ranking-list" class="ranking-list">
+            <!-- 由 home.js?v=16 動態渲染 -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- 社群最新動態 -->
+      <div class="mid-column">
+        <h2 class="section-heading">
+          <svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>社群最新動態</span>
+        </h2>
+
+        <div id="community-card" class="surface-card community-card">
+          <!-- 由 home.js?v=16 動態渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 附近門市即期庫存（互動地圖 + 門市清單） -->
+    <section id="nearby-section" aria-label="附近門市即期庫存">
+      <div class="nearby-header">
+        <h2 class="section-heading">
+          <svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>附近門市即期庫存</span>
+        </h2>
+
+        <a href="pages/map.html" class="view-full-map-link">
+          查看完整惜食地圖 →
+        </a>
+      </div>
+
+      <div class="nearby-grid">
+        <!-- 左側互動地圖卡片（MapLibre + OpenFreeMap Positron 極簡街道底圖） -->
+        <div class="map-card" role="region" aria-label="附近門市互動地圖">
+          <div id="maplibre-map" class="maplibre-map-canvas"></div>
+
+          <!-- 左上角定位膠囊 -->
+          <div class="map-location-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#135d66" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="map-location-text">目前位置：台北・公館商圈</span>
+          </div>
+
+          <!-- 右上角指北針 -->
+          <div class="map-compass" aria-hidden="true">N ↑</div>
+
+          <!-- 左下角資料來源篩選切換 -->
+          <div class="map-filter-toggle" role="group" aria-label="庫存資料來源篩選">
+            <button type="button" class="map-filter-btn is-active" data-source-filter="all">
+              <span class="map-filter-dot"></span>
+              <span>全部</span>
+            </button>
+            <button type="button" class="map-filter-btn" data-source-filter="official">
+              <span class="map-filter-dot"></span>
+              <span>即時庫存</span>
+            </button>
+            <button type="button" class="map-filter-btn" data-source-filter="community">
+              <span class="map-filter-dot"></span>
+              <span>社群回報</span>
+            </button>
+          </div>
+
+          <!-- 右下角地圖縮放與定位按鈕 -->
+          <div class="map-zoom-controls">
+            <button type="button" id="map-zoom-in" class="map-ctrl-btn" aria-label="放大地圖">+</button>
+            <button type="button" id="map-zoom-out" class="map-ctrl-btn" aria-label="縮小地圖">−</button>
+            <button type="button" id="map-recenter" class="map-ctrl-btn" aria-label="回到目前位置">⌖</button>
+          </div>
+
+          <!-- 底部散步路線資訊條 -->
+          <div class="map-route-banner">
+            <div class="map-route-title">
+              <span class="map-route-dot"></span>
+              <span>今晚惜食散步路線</span>
+            </div>
+            <p id="map-route-desc" class="map-route-desc">步行 10 分鐘內，還有 8 份好食物等著你</p>
+          </div>
+        </div>
+
+        <!-- 右側門市庫存卡片列表 -->
+        <div class="store-panel">
+          <div id="store-list" class="store-list-scroll">
+            <!-- 由 home.js?v=16 動態渲染 -->
+          </div>
+          <div id="store-scroll-hint" class="store-scroll-hint">
+            3 間門市・向下滑動查看更多 ↓
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-title">
+            <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+            <span>珍食友善</span>
+          </div>
+          <p class="footer-tagline">讓每一份好食物，都能遇見珍惜它的人。</p>
+        </div>
+
+        <nav class="footer-links" aria-label="頁尾連結">
+          <a href="#about" onclick="FoodRescue.ui.showToast('關於珍食友善頁面建置中'); return false;">關於珍食友善</a>
+          <a href="#guide" onclick="FoodRescue.ui.showToast('使用說明頁面建置中'); return false;">使用說明</a>
+          <a href="#privacy" onclick="FoodRescue.ui.showToast('隱私權政策頁面建置中'); return false;">隱私權政策</a>
+          <a href="#contact" onclick="FoodRescue.ui.showToast('聯絡我們頁面建置中'); return false;">聯絡我們</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 珍食友善 Food Rescue Friendly</p>
+        <p>庫存與優惠以門市現場為準，出發前別忘了確認最新情報。</p>
+      </div>
+    </div>
+  </footer>
+
+  <script
+    src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"
+    crossorigin=""
+  ></script>
+  <script src="js/data/mockData.js?v=17"></script>
+  <script src="js/services/dataService.js?v=22"></script>
+  <script src="js/components/common.js?v=15"></script>
+  <script src="js/pages/home.js?v=16"></script>
+</body>
+</html>
