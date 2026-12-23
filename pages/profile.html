@@ -12,7 +12,7 @@
   />
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/layout.css?v=10" />
-  <link rel="stylesheet" href="../css/profile.css?v=6" />
+  <link rel="stylesheet" href="../css/profile.css?v=11" />
 </head>
 <body>
   <!-- 頂部導覽列（與首頁一致） -->
@@ -187,6 +187,8 @@
         <div id="profile-posts-list" class="profile-posts-list">
           <!-- 由 JS 渲染過去發布文章卡片 -->
         </div>
+
+        <nav id="profile-posts-pagination" class="profile-pagination" aria-label="過去發布文章分頁" hidden></nav>
       </div>
 
       <aside class="profile-sidebar" aria-label="個人快捷入口">
@@ -254,6 +256,29 @@
         <button type="button" id="btn-close-modal" class="btn-modal-close" aria-label="關閉貼文詳情">×</button>
       </div>
       <div id="profile-modal-body" class="profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 刪除貼文防呆確認彈窗 -->
+  <div id="delete-post-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="profile-modal-card delete-confirm-modal-card">
+      <div class="profile-modal-head">
+        <h3 id="delete-modal-title" class="profile-modal-title">確定刪除？</h3>
+        <button type="button" id="btn-close-delete-modal" class="btn-modal-close" aria-label="關閉刪除確認">×</button>
+      </div>
+      <div class="profile-modal-body">
+        <p class="delete-confirm-desc">
+          確定要刪除這則貼文嗎？刪除後將無法復原，若為你發布的貼文也會同步從社群動態與地圖移除。
+        </p>
+        <label id="delete-ledger-option" class="delete-ledger-checkbox-row" hidden>
+          <input type="checkbox" id="chk-delete-ledger" checked />
+          <span>同步刪除省錢帳本中的這筆自動記帳紀錄</span>
+        </label>
+        <div class="delete-confirm-actions">
+          <button type="button" id="btn-cancel-delete-post" class="btn-delete-cancel">取消</button>
+          <button type="button" id="btn-confirm-delete-post" class="btn-delete-confirm">確定刪除</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -329,9 +354,9 @@
     </div>
   </footer>
 
-  <script src="../js/data/mockData.js?v=17"></script>
-  <script src="../js/services/dataService.js?v=23"></script>
-  <script src="../js/components/common.js?v=16"></script>
-  <script src="../js/pages/profile.js?v=7"></script>
+  <script src="../js/data/mockData.js?v=21"></script>
+  <script src="../js/services/dataService.js?v=33"></script>
+  <script src="../js/components/common.js?v=17"></script>
+  <script src="../js/pages/profile.js?v=12"></script>
 </body>
 </html>

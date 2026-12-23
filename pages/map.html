@@ -17,7 +17,7 @@
   />
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/layout.css?v=10" />
-  <link rel="stylesheet" href="../css/map.css?v=7" />
+  <link rel="stylesheet" href="../css/map.css?v=13" />
 </head>
 <body class="map-page-body">
   <!-- 頂部導覽列（與首頁一致） -->
@@ -115,6 +115,7 @@
             <option value="all">地區：全部</option>
             <option value="大安區">大安區</option>
             <option value="中正區">中正區</option>
+            <option value="文山區">文山區</option>
           </select>
           <svg class="filter-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"></polyline>
@@ -148,22 +149,11 @@
         </div>
       </div>
 
-      <!-- 清單標題與排序 -->
+      <!-- 清單標題 -->
       <div class="store-list-header">
         <div>
           <h2 class="store-list-title">周邊即期品門市</h2>
           <p id="store-list-count" class="store-list-count">共 6 家門市提供庫存</p>
-        </div>
-
-        <div class="sort-select-wrap">
-          <select id="sort-stores" class="sort-select" aria-label="排序方式">
-            <option value="distance">距離由近到遠</option>
-            <option value="stock">庫存由多到少</option>
-            <option value="price">價格由低到高</option>
-          </select>
-          <svg class="sort-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
         </div>
       </div>
 
@@ -218,11 +208,11 @@
         </button>
         <button type="button" class="map-source-btn" data-source-filter="official">
           <span class="map-source-dot"></span>
-          <span>官方即時庫存</span>
+          <span>官方庫存</span>
         </button>
         <button type="button" class="map-source-btn" data-source-filter="community">
           <span class="map-source-dot"></span>
-          <span>社群即時通報</span>
+          <span>社群回報</span>
         </button>
       </div>
 
@@ -242,7 +232,6 @@
     <div class="store-modal">
       <div class="store-modal-header">
         <div>
-          <span id="modal-source-pill" class="map-source-pill is-official">官方即時庫存</span>
           <h3 id="modal-store-title" class="store-modal-title">門市名稱</h3>
           <p id="modal-store-meta" class="store-modal-meta">門市地址與電話</p>
         </div>
@@ -288,9 +277,9 @@
     src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"
     crossorigin=""
   ></script>
-  <script src="../js/data/mockData.js?v=17"></script>
-  <script src="../js/services/dataService.js?v=22"></script>
-  <script src="../js/components/common.js?v=15"></script>
-  <script src="../js/pages/map.js?v=7"></script>
+  <script src="../js/data/mockData.js?v=21"></script>
+  <script src="../js/services/dataService.js?v=30"></script>
+  <script src="../js/components/common.js?v=17"></script>
+  <script src="../js/pages/map.js?v=14"></script>
 </body>
 </html>

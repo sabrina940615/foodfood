@@ -8,7 +8,7 @@
 
 .map-workspace {
   display: grid;
-  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-columns: minmax(420px, 1fr) minmax(0, 2fr);
   min-height: calc(100vh - var(--navbar-height));
   border-bottom: 1px solid var(--border-subtle);
   background: #ffffff;
@@ -248,6 +248,24 @@
   font-size: 0.96rem;
   font-weight: 700;
   color: var(--text-primary);
+  min-width: 0;
+}
+
+.map-card-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.map-card-total-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: #e6f4f6;
+  color: var(--color-primary-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .map-card-store-icon {
@@ -315,9 +333,12 @@
   background: #f8fbfb;
   border: 1px solid rgba(214, 232, 234, 0.85);
   border-radius: var(--radius-md);
-  padding: 9px 11px;
+  padding: 10px 11px;
   cursor: pointer;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
 }
 
 .map-food-row:hover {
@@ -325,17 +346,45 @@
   border-color: var(--border-focus);
 }
 
+.map-food-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(208, 228, 231, 0.85);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-food-thumb img,
+.map-food-thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.map-food-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .map-food-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 6px;
 }
 
 .map-food-name {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   font-weight: 700;
   color: var(--text-primary);
   min-width: 0;
@@ -344,12 +393,55 @@
   white-space: nowrap;
 }
 
+.map-food-price-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-food-discount {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #d7eef1;
+  color: #104b53;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.map-food-kcal {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 .map-food-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
+}
+
+.map-food-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.map-food-more-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.map-food-row:hover .map-food-more-hint {
+  text-decoration: underline;
 }
 
 .map-food-prices {
@@ -705,6 +797,30 @@
   font-weight: 800;
 }
 
+.map-pin-name {
+  line-height: 1.1;
+}
+
+.map-pin-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #135d66;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.map-pin.is-active .map-pin-count {
+  background: #ffffff;
+  color: #135d66;
+}
+
 .map-pin-chain.is-711 {
   background: rgba(234, 88, 12, 0.13);
   color: #c2410c;
@@ -866,6 +982,7 @@
 .store-modal {
   width: 100%;
   max-width: 560px;
+  height: min(620px, 86vh);
   max-height: 86vh;
   background: #ffffff;
   border-radius: var(--radius-xl);
@@ -918,6 +1035,8 @@
 
 .store-modal-body {
   padding: 18px 24px 24px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -976,6 +1095,55 @@
 .btn-reset-map-filters:hover {
   background: var(--color-primary-dark);
   transform: translateY(-1px);
+}
+
+.modal-empty-cat {
+  margin: 10px 0;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  background: #f8fbfb;
+  border-radius: var(--radius-md);
+  border: 1px dashed rgba(178, 212, 216, 0.8);
+}
+
+.modal-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-cat-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(176, 210, 214, 0.85);
+  background: #f6fbfb;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.modal-cat-pill:hover {
+  background: #e8f5f6;
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.modal-cat-pill.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.modal-food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
 }
 
 /* --------------------------------------------------------------------------

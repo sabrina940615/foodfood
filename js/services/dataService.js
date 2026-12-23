@@ -14,6 +14,32 @@
   const REDEEMED_VOUCHERS_KEY = "food_rescue_redeemed_vouchers";
   const USER_PROFILE_KEY = "food_rescue_user_profile_v1";
   const MANUAL_LEDGER_KEY = "food_rescue_manual_ledger_v1";
+  const REPORTED_POSTS_KEY = "food_rescue_reported_posts_v1";
+  const POST_COMMENTS_STORAGE_KEY = "food_rescue_post_comments_v1";
+  const DELETED_PROFILE_POSTS_KEY = "food_rescue_deleted_profile_posts_v1";
+
+  const DEFAULT_POST_COMMENTS = {
+    "post-201": [
+      {
+        id: "cmt-201-1",
+        authorName: "公館夜行者",
+        isAnonymous: false,
+        content: "剛下課過去有搶到最後一盒飯糰，感謝通報！",
+        publishedAgo: "3 分鐘前",
+        minutesAgo: 3,
+      },
+    ],
+    "post-202": [
+      {
+        id: "cmt-202-1",
+        authorName: "匿名珍食戰士",
+        isAnonymous: true,
+        content: "雞胸肉打 7 折超划算，健身族必衝～",
+        publishedAgo: "10 分鐘前",
+        minutesAgo: 10,
+      },
+    ],
+  };
 
   const DEFAULT_FAVORITE_IDS = [
     "se-salmon-onigiri",
@@ -162,6 +188,18 @@
     return normalized;
   }
 
+  function readPublicUserPosts() {
+    return readUserPosts().filter((post) => post.moderationStatus !== "pending_review");
+  }
+
+  function getReportedPostIdSet() {
+    const raw = readJsonStorage(REPORTED_POSTS_KEY, []);
+    if (!Array.isArray(raw)) return new Set();
+    return new Set(
+      raw.map((entry) => (typeof entry === "string" ? entry : entry?.postId)).filter(Boolean)
+    );
+  }
+
   function enrichFoodDetails(item, chain, likedIds = null) {
     if (!item) return item;
     const detailsMap = FoodRescue.mockData.foodDetailsById || {};
@@ -188,11 +226,19 @@
   }
 
   function buildStoreMapWithUserPosts() {
-    const userPosts = readUserPosts();
-    const baseStores = (FoodRescue.mockData.mapStores || []).map((store) => ({
-      ...store,
-      items: (store.items || []).map((item) => enrichFoodDetails(item, store.chain)),
-    }));
+    const userPosts = readPublicUserPosts();
+    const baseStores = (FoodRescue.mockData.mapStores || []).map((store) => {
+      const defaultSource = store.sourceType === "official" ? "official" : "community";
+      const defaultSourceLabel = defaultSource === "official" ? "官方庫存" : "社群回報";
+      return {
+        ...store,
+        items: (store.items || []).map((item) => ({
+          ...enrichFoodDetails(item, store.chain),
+          itemSource: item.itemSource || defaultSource,
+          itemSourceLabel: item.itemSourceLabel || defaultSourceLabel,
+        })),
+      };
+    });
 
     // 依時間從舊到新疊加，確保同一品項最新一則通報覆蓋庫存數
     const sortedOldestFirst = [...userPosts].sort(
@@ -200,7 +246,9 @@
     );
 
     sortedOldestFirst.forEach((post) => {
-      const store = baseStores.find((s) => s.id === post.storeId);
+      const store = baseStores.find(
+        (s) => s.id === post.storeId || (post.storeName && s.name === post.storeName)
+      );
       if (!store) return;
 
       const { publishedAgo } = formatRelativeTime(post.createdAt, post.publishedAgo, post.minutesAgo);
@@ -214,6 +262,8 @@
         existing.salePrice = Number(post.salePrice) || existing.salePrice;
         existing.originalPrice = Number(post.originalPrice) || existing.originalPrice;
         existing.remainingText = `${publishedAgo}更新`;
+        existing.itemSource = "community";
+        existing.itemSourceLabel = "社群回報";
         if (post.imageUrl) existing.imageUrl = post.imageUrl;
       } else {
         store.items.unshift(
@@ -231,7 +281,14 @@
               remainingText: `${publishedAgo}更新`,
               stockRemaining: stock,
               stockUnit: "件",
-              storageTip: "由社群戰友最新實地回報，實際數量與效期以門市現場為準。",
+              itemSource: "community",
+              itemSourceLabel: "社群回報",
+              storageTip:
+                post.thumbType === "onigiri"
+                  ? "請冷藏於 18°C 以下保存，拆封即食或微波 15 秒風味更佳。"
+                  : post.thumbType === "toast"
+                  ? "常溫陰涼處或冷藏保存，建議當餐食用完畢，避免受潮變質。"
+                  : "請冷藏於 4°C 以下保存，食用前建議徹底微波加熱並於當餐完食。",
             },
             store.chain
           )
@@ -239,9 +296,10 @@
       }
 
       if (store.sourceType === "official") {
-        store.sourceLabel = "官方快照 + 社群回報";
+        store.sourceLabel = "社群回報＋官方庫存";
         store.statusText = `官方連線（含 ${publishedAgo}）`;
       } else {
+        store.sourceLabel = "社群回報";
         store.statusText = `社群最新回報（${publishedAgo}）`;
       }
     });
@@ -305,7 +363,7 @@
      * 取得社群最新動態焦點貼文（優先顯示使用者最新發布的貼文並動態計算時間）
      */
     async getLatestCommunityPost() {
-      const userPosts = readUserPosts();
+      const userPosts = readPublicUserPosts();
       if (userPosts.length > 0) {
         const sorted = [...userPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         const latest = sorted[0];
@@ -338,7 +396,7 @@
       const q = query.trim().toLowerCase();
       const loc = FoodRescue.mockData.currentLocation;
       const likedIds = new Set(loadLikedIds());
-      const userPosts = readUserPosts();
+      const userPosts = readPublicUserPosts();
       const baseNearby = (FoodRescue.mockData.nearbyStores || []).map((s) => ({
         ...s,
         featuredItem: { ...s.featuredItem },
@@ -488,6 +546,9 @@
             .filter((item) => {
               const matchesCat = category === "all" || item.category === category;
               if (!matchesCat) return false;
+              const matchesSource =
+                sourceFilter === "all" || item.itemSource === sourceFilter;
+              if (!matchesSource) return false;
               if (!q) return true;
               return (
                 item.name.toLowerCase().includes(q) ||
@@ -517,7 +578,6 @@
           if (store.items.length === 0) return false;
           if (district !== "all" && store.district !== district) return false;
           if (chain !== "all" && store.chain !== chain) return false;
-          if (sourceFilter !== "all" && store.sourceType !== sourceFilter) return false;
           if (radiusMeters > 0 && store.distanceMeters > radiusMeters) return false;
           return true;
         })
@@ -667,7 +727,9 @@
      * 取得社群動態牆貼文（合併本地新增貼文，支援地區、超商與排序）
      */
     async getCommunityPosts({ district = "all", chain = "all", sortBy = "latest" } = {}) {
-      const userPosts = readUserPosts().map((post) => ({ ...post, isOwnPost: true }));
+      const reportedSet = getReportedPostIdSet();
+      const commentsStore = readJsonStorage(POST_COMMENTS_STORAGE_KEY, {});
+      const userPosts = readPublicUserPosts().map((post) => ({ ...post, isOwnPost: true }));
       const likedPostIds = new Set(readJsonStorage(POST_LIKES_STORAGE_KEY, []));
       const allPosts = [...userPosts, ...(FoodRescue.mockData.communityPosts || [])];
 
@@ -680,12 +742,16 @@
         .map((post) => {
           const isLiked = likedPostIds.has(post.id);
           const timeMeta = formatRelativeTime(post.createdAt, post.publishedAgo, post.minutesAgo);
+          const defaultCmts = DEFAULT_POST_COMMENTS[post.id] || [];
+          const userCmts = Array.isArray(commentsStore[post.id]) ? commentsStore[post.id] : [];
           return {
             ...post,
             publishedAgo: timeMeta.publishedAgo,
             minutesAgo: timeMeta.minutesAgo,
             isLiked,
+            isReported: reportedSet.has(post.id),
             likesCount: post.likes + (isLiked ? 1 : 0),
+            commentsCount: defaultCmts.length + userCmts.length,
             savedAmount: Math.max(0, post.originalPrice - post.salePrice),
           };
         })
@@ -718,6 +784,75 @@
     },
 
     /**
+     * 取得指定貼文留言清單
+     */
+    async getPostComments(postId) {
+      const commentsStore = readJsonStorage(POST_COMMENTS_STORAGE_KEY, {});
+      const defaultCmts = DEFAULT_POST_COMMENTS[postId] || [];
+      const userCmts = Array.isArray(commentsStore[postId]) ? commentsStore[postId] : [];
+      return [...defaultCmts, ...userCmts].map((c) => {
+        if (c.createdAt) {
+          const { publishedAgo } = formatRelativeTime(c.createdAt, "剛剛", 0);
+          return {
+            ...c,
+            publishedAgo: publishedAgo === "剛剛通報" ? "剛剛" : publishedAgo.replace("通報", ""),
+          };
+        }
+        return c;
+      });
+    },
+
+    /**
+     * 新增貼文留言並持久化儲存
+     */
+    async addPostComment(postId, { content, isAnonymous = false } = {}) {
+      const text = String(content || "").trim();
+      if (!text) return null;
+      const savedProfile = readJsonStorage(USER_PROFILE_KEY, {});
+      const nickname =
+        typeof savedProfile.nickname === "string" && savedProfile.nickname.trim()
+          ? savedProfile.nickname.trim()
+          : FoodRescue.mockData.userProfileDefault?.nickname || "台大公館惜食超人";
+
+      const commentsStore = readJsonStorage(POST_COMMENTS_STORAGE_KEY, {});
+      const list = Array.isArray(commentsStore[postId]) ? commentsStore[postId] : [];
+      const record = {
+        id: `cmt-${Date.now()}`,
+        authorName: isAnonymous ? "匿名珍食戰士" : nickname,
+        isAnonymous: Boolean(isAnonymous),
+        isOwnComment: true,
+        content: text,
+        createdAt: Date.now(),
+        publishedAgo: "剛剛",
+      };
+      list.push(record);
+      commentsStore[postId] = list;
+      writeJsonStorage(POST_COMMENTS_STORAGE_KEY, commentsStore);
+      return record;
+    },
+
+    /**
+     * 檢舉貼文（記錄檢舉原因，貼文保留並交由管理員審核後下架）
+     */
+    async reportCommunityPost(postId, reason = "", note = "") {
+      const list = readJsonStorage(REPORTED_POSTS_KEY, []);
+      const normalized = Array.isArray(list) ? list : [];
+      const already = normalized.some(
+        (entry) => (typeof entry === "string" ? entry : entry?.postId) === postId
+      );
+      if (!already) {
+        normalized.push({
+          postId,
+          reason: reason || "非超商即期食品或無關內容",
+          note: String(note || "").trim(),
+          reportedAt: Date.now(),
+        });
+        writeJsonStorage(REPORTED_POSTS_KEY, normalized);
+      }
+      return { ok: true };
+    },
+
+    /**
      * 新增貼文（供 post.html 使用並同步至動態牆與影響力統計）
      */
     async addCommunityPost(newPost) {
@@ -741,29 +876,25 @@
      * 取得社群側欄爆紅 TOP 5 與全站救援統計
      */
     async getCommunitySidebarData() {
-      const userPosts = readUserPosts();
+      const userPosts = readPublicUserPosts();
       const baseRescued = FoodRescue.mockData.communityStats?.monthlyRescued || 1284;
-      const top5 = (FoodRescue.mockData.rankingCatalog || [])
-        .slice(0, 5)
-        .map((item, idx) => ({
-          rank: idx + 1,
-          id: item.id,
-          name: item.name,
-          chain: item.chain === "7-ELEVEN" ? "7-11" : item.chain,
-          rescues: item.weeklyRescues,
-        }));
+      const weeklyRankings = await this.getFullRankings({ tab: "weekly", chain: "all" });
+      const top5 = weeklyRankings.slice(0, 5).map((item, idx) => ({
+        rank: idx + 1,
+        id: item.id,
+        name: item.name,
+        chain:
+          item.chain === "7-ELEVEN"
+            ? "7-11"
+            : item.chain === "OK超商"
+            ? "OK"
+            : item.chain,
+        rescues: item.weeklyRescues,
+      }));
 
       return {
         monthlyRescued: baseRescued + userPosts.length,
-        top5: top5.map((item) => ({
-          ...item,
-          chain:
-            item.chain === "7-ELEVEN"
-              ? "7-11"
-              : item.chain === "OK超商"
-              ? "OK"
-              : item.chain,
-        })),
+        top5,
       };
     },
 
@@ -784,7 +915,7 @@
           id: m.id,
           isManual: true,
           dateTime: m.dateTime,
-          source: "手動快速記帳",
+          source: m.source || "手動快速記帳",
           storeName: m.storeName,
           itemDesc: m.itemDesc,
           originalPrice: Number(m.originalPrice) || 0,
@@ -1015,6 +1146,10 @@
               : "i珍食 65折",
           isVerified: Boolean(p.isVerified),
           isAnonymous: Boolean(p.isAnonymous),
+          isUserPost: true,
+          syncToLedger: p.syncToLedger !== false,
+          moderationStatus: p.moderationStatus || "approved",
+          moderationReason: p.moderationReason || "",
           foodId: p.foodId || "",
           foodName: p.foodName || "惜食商品",
           imageUrl: p.imageUrl || "assets/foods/se_yakitori_bento.png",
@@ -1028,7 +1163,12 @@
         };
       });
 
-      const posts = [...mappedUserPosts, ...(defaults.historyPosts || [])].map((post) => {
+      const deletedIds = new Set(readJsonStorage(DELETED_PROFILE_POSTS_KEY, []));
+      const rawHistoryPosts = defaults.historyPosts || [];
+      const activeHistoryPosts = rawHistoryPosts.filter((p) => !deletedIds.has(p.id));
+      const deletedDefaultCount = rawHistoryPosts.length - activeHistoryPosts.length;
+
+      const posts = [...mappedUserPosts, ...activeHistoryPosts].map((post) => {
         const isLiked = postLikedIds.has(post.id);
         return {
           ...post,
@@ -1066,7 +1206,7 @@
         avatarType,
         avatarId,
         avatarUrl,
-        totalPostCount: (defaults.basePostCount || 14) + userPosts.length,
+        totalPostCount: Math.max(0, (defaults.basePostCount || 14) - deletedDefaultCount) + userPosts.length,
         totalThanksCount: (defaults.baseThanksCount || 328) + postLikedIds.size,
         posts,
         favoritesSummary: {
@@ -1095,6 +1235,70 @@
       };
       writeJsonStorage(USER_PROFILE_KEY, next);
       return next;
+    },
+
+    /**
+     * 刪除個人檔案中的過去發布貼文
+     * - 使用者自建貼文：自 food_rescue_user_posts 移除（同步從社群與地圖移除）
+     *   - deleteLedgerEntry=true（預設）：同步自省錢帳本移除
+     *   - deleteLedgerEntry=false：將該筆自動記帳保留至 MANUAL_LEDGER_KEY
+     * - 內建範例貼文：記錄 ID 至 food_rescue_deleted_profile_posts_v1，重新整理仍保持刪除
+     */
+    async deleteProfilePost(postId, options = {}) {
+      if (!postId) return { ok: false };
+      const deleteLedgerEntry = options.deleteLedgerEntry !== false;
+      const rawUserPosts = readJsonStorage(USER_POSTS_STORAGE_KEY, []);
+      const existingIdx = rawUserPosts.findIndex((p) => p.id === postId);
+
+      if (existingIdx >= 0) {
+        const targetPost = rawUserPosts[existingIdx];
+        let preservedInLedger = false;
+
+        if (!deleteLedgerEntry && targetPost.syncToLedger !== false) {
+          const manualEntries = readJsonStorage(MANUAL_LEDGER_KEY, []);
+          const preservedId = `preserved-${targetPost.id}`;
+          if (!manualEntries.some((m) => m.id === preservedId)) {
+            manualEntries.unshift({
+              id: preservedId,
+              monthKey: targetPost.monthKey || "2026-12",
+              dateTime: formatLedgerDateTime(targetPost.createdAt),
+              source: "來自社群回報自動記帳",
+              storeName: targetPost.storeName || "7-ELEVEN 大台門市",
+              itemDesc: `${targetPost.foodName || "惜食商品"} (社群回報優惠)`,
+              originalPrice: Number(targetPost.originalPrice) || 0,
+              paidPrice: Number(targetPost.salePrice) || 0,
+            });
+            writeJsonStorage(MANUAL_LEDGER_KEY, manualEntries);
+            preservedInLedger = true;
+          }
+        }
+
+        const nextUserPosts = rawUserPosts.filter((p) => p.id !== postId);
+        writeJsonStorage(USER_POSTS_STORAGE_KEY, nextUserPosts);
+
+        const likedIds = readJsonStorage(POST_LIKES_STORAGE_KEY, []);
+        if (likedIds.includes(postId)) {
+          writeJsonStorage(
+            POST_LIKES_STORAGE_KEY,
+            likedIds.filter((id) => id !== postId)
+          );
+        }
+
+        const commentsMap = readJsonStorage(POST_COMMENTS_STORAGE_KEY, {});
+        if (commentsMap && Object.prototype.hasOwnProperty.call(commentsMap, postId)) {
+          delete commentsMap[postId];
+          writeJsonStorage(POST_COMMENTS_STORAGE_KEY, commentsMap);
+        }
+
+        return { ok: true, source: "user", preservedInLedger };
+      }
+
+      const deletedIds = readJsonStorage(DELETED_PROFILE_POSTS_KEY, []);
+      if (!deletedIds.includes(postId)) {
+        deletedIds.push(postId);
+        writeJsonStorage(DELETED_PROFILE_POSTS_KEY, deletedIds);
+      }
+      return { ok: true, source: "default", preservedInLedger: false };
     },
   };
 })(window);

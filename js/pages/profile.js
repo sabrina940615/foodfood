@@ -5,8 +5,12 @@
 (function (global) {
   const { dataService, ui } = global.FoodRescue;
 
+  const POSTS_PER_PAGE = 5;
+
   const state = {
     profile: null,
+    currentPage: 1,
+    pendingDeletePostId: null,
     draftAvatar: { avatarType: "preset", avatarId: "boy", avatarUrl: "" },
   };
 
@@ -37,6 +41,13 @@
     els.postsBadge = document.getElementById("profile-posts-badge");
     els.postsSummary = document.getElementById("profile-posts-summary");
     els.postsList = document.getElementById("profile-posts-list");
+    els.postsPagination = document.getElementById("profile-posts-pagination");
+    els.deleteModal = document.getElementById("delete-post-modal");
+    els.btnCloseDeleteModal = document.getElementById("btn-close-delete-modal");
+    els.deleteLedgerOption = document.getElementById("delete-ledger-option");
+    els.chkDeleteLedger = document.getElementById("chk-delete-ledger");
+    els.btnCancelDeletePost = document.getElementById("btn-cancel-delete-post");
+    els.btnConfirmDeletePost = document.getElementById("btn-confirm-delete-post");
     els.sideFavDesc = document.getElementById("side-fav-desc");
     els.sideFavCount = document.getElementById("side-fav-count");
     els.sideFavInStock = document.getElementById("side-fav-instock");
@@ -216,15 +227,26 @@
     els.postsSummary.textContent = `共發布 ${totalPostCount} 則惜食通報，累計獲得 ${totalThanksCount} 次感謝`;
 
     if (posts.length === 0) {
+      state.currentPage = 1;
       els.postsList.innerHTML = `
         <div class="surface-card" style="padding: 36px 24px; text-align: center; color: var(--text-muted);">
           尚未發布惜食通報，點擊右上角「+ 發布貼文」分享第一筆好康！
         </div>
       `;
+      if (els.postsPagination) {
+        els.postsPagination.hidden = true;
+        els.postsPagination.innerHTML = "";
+      }
       return;
     }
 
-    els.postsList.innerHTML = posts
+    const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    if (state.currentPage < 1) state.currentPage = 1;
+    const startIdx = (state.currentPage - 1) * POSTS_PER_PAGE;
+    const pagePosts = posts.slice(startIdx, startIdx + POSTS_PER_PAGE);
+
+    els.postsList.innerHTML = pagePosts
       .map((post) => {
         const imgSrc = post.imageUrl.startsWith("data:") ? post.imageUrl : `../${post.imageUrl}`;
         const verifiedPrefix =
@@ -234,6 +256,10 @@
         const identityBadge = post.isAnonymous
           ? '<span class="profile-identity-tag is-anon">匿名發布</span>'
           : '<span class="profile-identity-tag is-real">實名發布</span>';
+        const moderationBadge =
+          post.moderationStatus === "pending_review"
+            ? '<span class="profile-moderation-tag is-pending">⏳ 審核中</span>'
+            : "";
         const discountHint = formatCompactDiscount(post);
 
         return `
@@ -244,6 +270,7 @@
                 <span class="profile-post-time">· ${escapeHtml(post.publishedAgo)}</span>
               </div>
               <div class="profile-post-top-right">
+                ${moderationBadge}
                 ${identityBadge}
                 <span class="profile-post-meta-status">${verifiedPrefix}架上剩 ${post.reportedStock} 件</span>
               </div>
@@ -270,6 +297,18 @@
                   onerror="this.parentElement.innerHTML = FoodRescue.ui.renderFoodThumbnailSvg('${escapeHtml(post.thumbType || "bento")}')"
                 />
               </div>
+            </div>
+
+            <div class="profile-post-pre-footer">
+              <button
+                type="button"
+                class="btn-delete-profile-post"
+                data-delete-post="${escapeHtml(post.id)}"
+                aria-label="刪除貼文"
+                title="刪除此則貼文"
+              >
+                刪除
+              </button>
             </div>
 
             <div class="profile-post-footer">
@@ -302,6 +341,65 @@
         `;
       })
       .join("");
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    if (!els.postsPagination) return;
+    if (totalPages <= 1) {
+      els.postsPagination.hidden = true;
+      els.postsPagination.innerHTML = "";
+      return;
+    }
+
+    const prevDisabled = state.currentPage <= 1 ? "disabled" : "";
+    const nextDisabled = state.currentPage >= totalPages ? "disabled" : "";
+
+    let pageButtons = "";
+    for (let i = 1; i <= totalPages; i += 1) {
+      const activeClass = i === state.currentPage ? "is-active" : "";
+      const ariaCurrent = i === state.currentPage ? 'aria-current="page"' : "";
+      pageButtons += `
+        <button type="button" class="page-btn ${activeClass}" data-page="${i}" ${ariaCurrent}>
+          ${i}
+        </button>
+      `;
+    }
+
+    els.postsPagination.hidden = false;
+    els.postsPagination.innerHTML = `
+      <button type="button" class="page-btn page-nav-btn" data-page="${state.currentPage - 1}" ${prevDisabled} aria-label="上一頁">
+        ‹ 上一頁
+      </button>
+      <div class="page-numbers">${pageButtons}</div>
+      <button type="button" class="page-btn page-nav-btn" data-page="${state.currentPage + 1}" ${nextDisabled} aria-label="下一頁">
+        下一頁 ›
+      </button>
+    `;
+  }
+
+  function openDeleteModal(postId) {
+    state.pendingDeletePostId = postId;
+    const targetPost = state.profile?.posts?.find((p) => p.id === postId);
+    const hasSyncedLedger = Boolean(targetPost && targetPost.isUserPost && targetPost.syncToLedger !== false);
+
+    if (els.deleteLedgerOption) {
+      els.deleteLedgerOption.hidden = !hasSyncedLedger;
+    }
+    if (els.chkDeleteLedger) {
+      els.chkDeleteLedger.checked = true;
+    }
+    if (els.deleteModal) {
+      els.deleteModal.classList.add("is-open");
+    }
+  }
+
+  function closeDeleteModal() {
+    state.pendingDeletePostId = null;
+    if (els.deleteModal) {
+      els.deleteModal.classList.remove("is-open");
+    }
   }
 
   function renderSidebar() {
@@ -346,6 +444,11 @@
         <div>👤 <strong>發布身分</strong>：${post.isAnonymous ? "匿名珍食戰士（匿名發布）" : `${escapeHtml(state.profile.nickname)}（實名）`}</div>
         <div>📍 <strong>回報門市</strong>：${escapeHtml(post.storeName)}（${escapeHtml(post.publishedAgo)}）</div>
         <div>📦 <strong>架上剩餘</strong>：${post.reportedStock} 件・累計 ${post.likesCount} 次收藏</div>
+        ${
+          post.moderationStatus === "pending_review"
+            ? `<div>⏳ <strong>審核狀態</strong>：審核中（${escapeHtml(post.moderationReason || "等待管理員複審")}，尚未公開於動態牆）</div>`
+            : ""
+        }
       </div>
 
       <div class="modal-actions-row">
@@ -451,6 +554,12 @@
     });
 
     els.postsList.addEventListener("click", async (e) => {
+      const deleteBtn = e.target.closest("[data-delete-post]");
+      if (deleteBtn) {
+        openDeleteModal(deleteBtn.dataset.deletePost);
+        return;
+      }
+
       const likeBtn = e.target.closest("[data-like-post]");
       if (likeBtn) {
         const postId = likeBtn.dataset.likePost;
@@ -466,6 +575,55 @@
         openPostModal(post);
       }
     });
+
+    if (els.postsPagination) {
+      els.postsPagination.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-page]");
+        if (!btn || btn.disabled) return;
+        const targetPage = Number(btn.dataset.page);
+        if (!Number.isFinite(targetPage) || targetPage === state.currentPage) return;
+        state.currentPage = targetPage;
+        renderPosts();
+        const headerEl = els.postsList.previousElementSibling;
+        if (headerEl && headerEl.scrollIntoView) {
+          headerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    if (els.btnCloseDeleteModal) {
+      els.btnCloseDeleteModal.addEventListener("click", closeDeleteModal);
+    }
+    if (els.btnCancelDeletePost) {
+      els.btnCancelDeletePost.addEventListener("click", closeDeleteModal);
+    }
+    if (els.deleteModal) {
+      els.deleteModal.addEventListener("click", (e) => {
+        if (e.target === els.deleteModal) closeDeleteModal();
+      });
+    }
+    if (els.btnConfirmDeletePost) {
+      els.btnConfirmDeletePost.addEventListener("click", async () => {
+        const postId = state.pendingDeletePostId;
+        const shouldDeleteLedger =
+          !els.deleteLedgerOption || els.deleteLedgerOption.hidden
+            ? true
+            : Boolean(els.chkDeleteLedger && els.chkDeleteLedger.checked);
+        closeDeleteModal();
+        if (!postId) return;
+        const res = await dataService.deleteProfilePost(postId, {
+          deleteLedgerEntry: shouldDeleteLedger,
+        });
+        if (res && res.preservedInLedger) {
+          ui.showToast("已刪除貼文（已保留省錢帳本紀錄）");
+        } else if (res && res.source === "user" && shouldDeleteLedger) {
+          ui.showToast("已刪除貼文並同步移除帳本紀錄");
+        } else {
+          ui.showToast("已刪除貼文");
+        }
+        await loadProfile();
+      });
+    }
 
     els.btnCloseModal.addEventListener("click", closePostModal);
     els.modalBackdrop.addEventListener("click", (e) => {

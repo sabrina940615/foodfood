@@ -10,11 +10,6 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css"
-    crossorigin=""
-  />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/layout.css?v=10" />
   <link rel="stylesheet" href="css/home.css?v=15" />
@@ -166,85 +161,7 @@
         </h2>
 
         <div id="community-card" class="surface-card community-card">
-          <!-- 由 home.js?v=16 動態渲染 -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 附近門市即期庫存（互動地圖 + 門市清單） -->
-    <section id="nearby-section" aria-label="附近門市即期庫存">
-      <div class="nearby-header">
-        <h2 class="section-heading">
-          <svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <span>附近門市即期庫存</span>
-        </h2>
-
-        <a href="pages/map.html" class="view-full-map-link">
-          查看完整惜食地圖 →
-        </a>
-      </div>
-
-      <div class="nearby-grid">
-        <!-- 左側互動地圖卡片（MapLibre + OpenFreeMap Positron 極簡街道底圖） -->
-        <div class="map-card" role="region" aria-label="附近門市互動地圖">
-          <div id="maplibre-map" class="maplibre-map-canvas"></div>
-
-          <!-- 左上角定位膠囊 -->
-          <div class="map-location-pill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#135d66" stroke-width="2.2" aria-hidden="true">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <span id="map-location-text">目前位置：台北・公館商圈</span>
-          </div>
-
-          <!-- 右上角指北針 -->
-          <div class="map-compass" aria-hidden="true">N ↑</div>
-
-          <!-- 左下角資料來源篩選切換 -->
-          <div class="map-filter-toggle" role="group" aria-label="庫存資料來源篩選">
-            <button type="button" class="map-filter-btn is-active" data-source-filter="all">
-              <span class="map-filter-dot"></span>
-              <span>全部</span>
-            </button>
-            <button type="button" class="map-filter-btn" data-source-filter="official">
-              <span class="map-filter-dot"></span>
-              <span>即時庫存</span>
-            </button>
-            <button type="button" class="map-filter-btn" data-source-filter="community">
-              <span class="map-filter-dot"></span>
-              <span>社群回報</span>
-            </button>
-          </div>
-
-          <!-- 右下角地圖縮放與定位按鈕 -->
-          <div class="map-zoom-controls">
-            <button type="button" id="map-zoom-in" class="map-ctrl-btn" aria-label="放大地圖">+</button>
-            <button type="button" id="map-zoom-out" class="map-ctrl-btn" aria-label="縮小地圖">−</button>
-            <button type="button" id="map-recenter" class="map-ctrl-btn" aria-label="回到目前位置">⌖</button>
-          </div>
-
-          <!-- 底部散步路線資訊條 -->
-          <div class="map-route-banner">
-            <div class="map-route-title">
-              <span class="map-route-dot"></span>
-              <span>今晚惜食散步路線</span>
-            </div>
-            <p id="map-route-desc" class="map-route-desc">步行 10 分鐘內，還有 8 份好食物等著你</p>
-          </div>
-        </div>
-
-        <!-- 右側門市庫存卡片列表 -->
-        <div class="store-panel">
-          <div id="store-list" class="store-list-scroll">
-            <!-- 由 home.js?v=16 動態渲染 -->
-          </div>
-          <div id="store-scroll-hint" class="store-scroll-hint">
-            3 間門市・向下滑動查看更多 ↓
-          </div>
+          <!-- 由 home.js 動態渲染 -->
         </div>
       </div>
     </section>
@@ -280,13 +197,9 @@
     </div>
   </footer>
 
-  <script
-    src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"
-    crossorigin=""
-  ></script>
   <script src="js/data/mockData.js?v=17"></script>
-  <script src="js/services/dataService.js?v=22"></script>
-  <script src="js/components/common.js?v=15"></script>
-  <script src="js/pages/home.js?v=16"></script>
+  <script src="js/services/dataService.js?v=23"></script>
+  <script src="js/components/common.js?v=16"></script>
+  <script src="js/pages/home.js?v=17"></script>
 </body>
 </html>

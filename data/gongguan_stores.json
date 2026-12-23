@@ -240,5 +240,104 @@
     "address": "台北市大安區和平東路二段49-1號1樓",
     "lng": 121.5382,
     "lat": 25.02465
+  },
+  {
+    "id": "711-190743",
+    "storeNo": "190743",
+    "chain": "7-ELEVEN",
+    "name": "7-ELEVEN 博源門市",
+    "shortLabel": "7-11 博源",
+    "phone": "(02)23684419",
+    "address": "台北市中正區思源街16號",
+    "lng": 121.530055,
+    "lat": 25.013571
+  },
+  {
+    "id": "711-113229",
+    "storeNo": "113229",
+    "chain": "7-ELEVEN",
+    "name": "7-ELEVEN 國青門市",
+    "shortLabel": "7-11 國青",
+    "phone": "(02)23677680",
+    "address": "台北市大安區辛亥路三段30號（台大國青宿舍）",
+    "lng": 121.54185,
+    "lat": 25.02182
+  },
+  {
+    "id": "711-894359",
+    "storeNo": "894359",
+    "chain": "7-ELEVEN",
+    "name": "7-ELEVEN 辛亥門市",
+    "shortLabel": "7-11 辛亥",
+    "phone": "(02)23630291",
+    "address": "台北市大安區辛亥路二段57號",
+    "lng": 121.5381,
+    "lat": 25.0251
+  },
+  {
+    "id": "fm-ntu-zhoushan",
+    "storeNo": "FMNTU1",
+    "chain": "全家",
+    "name": "全家便利商店 台大舟山店",
+    "shortLabel": "全家舟山店",
+    "phone": "02-23631920",
+    "address": "台北市大安區羅斯福路四段1號（舟山路側小小福旁）",
+    "lng": 121.53642,
+    "lat": 25.01605
+  },
+  {
+    "id": "fm-ntu-taifu",
+    "storeNo": "FMNTU2",
+    "chain": "全家",
+    "name": "全家便利商店 台福門市",
+    "shortLabel": "全家台福店",
+    "phone": "02-23630512",
+    "address": "台北市大安區羅斯福路四段1號（台大文學院旁）",
+    "lng": 121.53565,
+    "lat": 25.01735
+  },
+  {
+    "id": "fm-gongguan-mrt",
+    "storeNo": "FMGGM1",
+    "chain": "全家",
+    "name": "全家便利商店 公館捷運店",
+    "shortLabel": "全家公館捷運店",
+    "phone": "02-23681120",
+    "address": "台北市中正區羅斯福路四段42號1樓",
+    "lng": 121.533582,
+    "lat": 25.015177
+  },
+  {
+    "id": "fm-xin-shuiyuan",
+    "storeNo": "FMXSY1",
+    "chain": "全家",
+    "name": "全家便利商店 新水源店",
+    "shortLabel": "全家新水源店",
+    "phone": "02-23650891",
+    "address": "台北市中正區汀州路三段184之17號1樓",
+    "lng": 121.53285,
+    "lat": 25.01485
+  },
+  {
+    "id": "hl-shizuan",
+    "storeNo": "HL004",
+    "chain": "萊爾富",
+    "name": "萊爾富 北市師鑽店",
+    "shortLabel": "萊爾富師鑽店",
+    "phone": "02-29326952",
+    "address": "台北市文山區汀州路四段88號（學二舍1樓）",
+    "lng": 121.536819,
+    "lat": 25.00808
+  },
+  {
+    "id": "ok-taipei-fuhe",
+    "storeNo": "OK004",
+    "chain": "OK超商",
+    "name": "OK超商 台北福和店",
+    "shortLabel": "OK台北福和店",
+    "phone": "02-66175737",
+    "address": "台北市中正區羅斯福路三段244巷7-1號",
+    "lng": 121.53064,
+    "lat": 25.01696
   }
 ]

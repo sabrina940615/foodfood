@@ -578,6 +578,102 @@
     }
   }
 
+  const BLOCKED_CONTENT_KEYWORDS = [
+    "廣告",
+    "代購",
+    "加賴",
+    "line",
+    "詐騙",
+    "色情",
+    "賭博",
+    "賺錢",
+    "無關",
+    "垃圾",
+    "測試亂打",
+  ];
+
+  const NON_FOOD_FILE_KEYWORDS = [
+    "風景",
+    "自拍",
+    "寵物",
+    "landscape",
+    "selfie",
+    "meme",
+    "cat",
+    "dog",
+    "unknown",
+  ];
+
+  const FOOD_HINT_KEYWORDS = [
+    "飯糰",
+    "便當",
+    "麵包",
+    "吐司",
+    "土司",
+    "三明治",
+    "沙拉",
+    "蛋糕",
+    "鬆餅",
+    "雞胸",
+    "雞腿",
+    "炒飯",
+    "燴飯",
+    "咖哩",
+    "麵",
+    "湯",
+    "粥",
+    "水餃",
+    "壽司",
+    "咖啡",
+    "茶",
+    "奶",
+    "豆漿",
+    "布丁",
+    "御飯糰",
+  ];
+
+  function evaluatePostModeration({
+    foodName,
+    comment,
+    uploadedDataUrl,
+    uploadedFileName,
+    inputMode,
+    matchedFood,
+  }) {
+    const combined = `${foodName} ${comment}`.toLowerCase();
+    const hitBlocked = BLOCKED_CONTENT_KEYWORDS.find((kw) => combined.includes(kw));
+    if (hitBlocked) {
+      return {
+        status: "pending_review",
+        reason: `內容包含疑似違規或無關字詞（「${hitBlocked}」）`,
+      };
+    }
+
+    if (/(.)\1{4,}/.test(foodName) || (comment && /(.)\1{5,}/.test(comment))) {
+      return {
+        status: "pending_review",
+        reason: "偵測到大量重複字元，疑似灌水測試內容",
+      };
+    }
+
+    if (uploadedDataUrl) {
+      const lowerFile = (uploadedFileName || "").toLowerCase();
+      const hitNonFoodFile = NON_FOOD_FILE_KEYWORDS.some((kw) => lowerFile.includes(kw));
+      const inCatalog =
+        Boolean(matchedFood) || state.catalogItems.some((item) => item.name === foodName);
+      const hasFoodHint = FOOD_HINT_KEYWORDS.some((kw) => foodName.includes(kw));
+
+      if (hitNonFoodFile || (inputMode === "manual" && !inCatalog && !hasFoodHint)) {
+        return {
+          status: "pending_review",
+          reason: "疑似上傳非超商即期食品照片或未辨識品項",
+        };
+      }
+    }
+
+    return { status: "approved", reason: "" };
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -628,9 +724,23 @@
         ? catalogMatch.imageUrl
         : "assets/foods/se_yakitori_bento.png");
 
+    const moderation = evaluatePostModeration({
+      foodName,
+      comment: rawComment,
+      uploadedDataUrl: state.uploadedDataUrl,
+      uploadedFileName: state.uploadedFileName,
+      inputMode: state.inputMode,
+      matchedFood: catalogMatch,
+    });
+
+    const isPendingReview = moderation.status === "pending_review";
+    const finalSyncToLedger = isPendingReview ? false : syncToLedger;
+
     await dataService.addCommunityPost({
       authorName: state.isAnonymous ? "匿名珍食戰士" : state.profileNickname || "台大公館惜食超人",
       isAnonymous: state.isAnonymous,
+      moderationStatus: moderation.status,
+      moderationReason: moderation.reason,
       chain,
       district,
       storeId,
@@ -644,13 +754,21 @@
       imageUrl,
       thumbType: catalogMatch ? catalogMatch.thumbType : "bento",
       content: commentText.startsWith("「") ? commentText : `「${commentText}」`,
-      syncToLedger,
+      syncToLedger: finalSyncToLedger,
     });
 
+    if (isPendingReview) {
+      ui.showToast(`⚠️ ${moderation.reason}，已轉入人工審核（暫不公開）`);
+      setTimeout(() => {
+        window.location.href = "profile.html";
+      }, 1300);
+      return;
+    }
+
     ui.showToast(
-      syncToLedger
-        ? "通報已發布至社群動態，並同步計入個人省錢帳本！"
-        : "通報已發布至社群動態！"
+      finalSyncToLedger
+        ? "通報已通過初審並發布至社群動態，同步計入省錢帳本！"
+        : "通報已通過初審並發布至社群動態！"
     );
 
     setTimeout(() => {

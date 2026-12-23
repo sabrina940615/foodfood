@@ -42,7 +42,6 @@
     els.districtSelect = document.getElementById("filter-district");
     els.chainSelect = document.getElementById("filter-chain");
     els.categorySelect = document.getElementById("filter-category");
-    els.sortSelect = document.getElementById("sort-stores");
     els.storeList = document.getElementById("map-store-list");
     els.storeListCount = document.getElementById("store-list-count");
     els.mapCountPill = document.getElementById("map-store-count-pill");
@@ -55,7 +54,6 @@
     els.recenterBtn = document.getElementById("map-recenter");
     els.modalBackdrop = document.getElementById("store-detail-modal");
     els.modalCloseBtn = document.getElementById("modal-close-btn");
-    els.modalSourcePill = document.getElementById("modal-source-pill");
     els.modalTitle = document.getElementById("modal-store-title");
     els.modalMeta = document.getElementById("modal-store-meta");
     els.modalBody = document.getElementById("modal-store-body");
@@ -116,6 +114,14 @@
       fitMapToStores(false);
     });
 
+    state.map.on("click", (e) => {
+      const target = e?.originalEvent?.target;
+      if (target && target.closest && target.closest(".map-pin, .map-popup-card")) {
+        return;
+      }
+      closeStorePopup();
+    });
+
     const userDotEl = document.createElement("div");
     userDotEl.className = "map-user-dot";
     userDotEl.title = "你的位置";
@@ -138,23 +144,23 @@
     });
   }
 
-  function openStorePopup(store) {
-    if (!state.map || !global.maplibregl || !store) return;
-
+  function closeStorePopup() {
     if (state.activePopup) {
       state.activePopup.remove();
       state.activePopup = null;
     }
+  }
+
+  function openStorePopup(store) {
+    if (!state.map || !global.maplibregl || !store) return;
+
+    closeStorePopup();
 
     const popupEl = document.createElement("div");
     popupEl.className = "map-popup-card";
     popupEl.innerHTML = `
-      <span class="map-popup-status">
-        <span class="map-popup-dot"></span>
-        <span>${escapeHtml(store.statusText)}</span>
-      </span>
       <h3 class="map-popup-title">${escapeHtml(store.name)}</h3>
-      <p class="map-popup-sub">${escapeHtml(store.sourceLabel)}｜即期餐點剩餘 ${store.totalStock} 件</p>
+      <p class="map-popup-sub">即期餐點剩餘 ${store.totalStock} 件</p>
       <div class="map-popup-actions">
         <button type="button" class="btn-popup-detail" data-action="detail">
           <span>查看門市詳情</span>
@@ -211,7 +217,8 @@
       btn.setAttribute("aria-pressed", String(isActive));
       btn.innerHTML = `
         <span class="map-pin-chain ${pinMeta.cls}">${escapeHtml(pinMeta.short)}</span>
-        <span>${escapeHtml(store.shortLabel)}（${store.totalStock}件即期）</span>
+        <span class="map-pin-name">${escapeHtml(store.shortLabel)}</span>
+        <span class="map-pin-count">${store.totalStock}</span>
       `;
 
       btn.addEventListener("click", (e) => {
@@ -237,12 +244,63 @@
     });
   }
 
+  function renderFoodItemRow(item, storeId) {
+    const isLow = item.stockRemaining <= 1;
+    const rawImg = item.imageUrl || "";
+    const imgSrc = rawImg
+      ? rawImg.startsWith("data:") || rawImg.startsWith("http")
+        ? rawImg
+        : `../${rawImg}`
+      : "";
+    const thumbHtml = imgSrc
+      ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.parentElement.innerHTML = FoodRescue.ui.renderFoodThumbnailSvg('${escapeHtml(item.thumbType || "bento")}')" />`
+      : ui.renderFoodThumbnailSvg(item.thumbType || "bento");
+
+    return `
+      <div
+        class="map-food-row"
+        data-open-food="${escapeHtml(item.id)}"
+        data-food-store="${escapeHtml(storeId)}"
+        title="點擊查看商品大圖與營養標示"
+      >
+        <div class="map-food-thumb">${thumbHtml}</div>
+        <div class="map-food-main">
+          <div class="map-food-top">
+            <h4 class="map-food-name">${escapeHtml(item.name)}</h4>
+            <button
+              type="button"
+              class="btn-food-like ${item.isLiked ? "is-liked" : ""}"
+              data-food-id="${escapeHtml(item.id)}"
+              aria-label="收藏 ${escapeHtml(item.name)}"
+              aria-pressed="${item.isLiked}"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="map-food-price-meta">
+            <span class="map-food-sale">NT$ ${item.salePrice}</span>
+            <span class="map-food-orig">NT$ ${item.originalPrice}</span>
+            ${item.discountLabel ? `<span class="map-food-discount">${escapeHtml(item.discountLabel)}</span>` : ""}
+          </div>
+          <div class="map-food-bottom">
+            <div class="map-food-meta-left">
+              <span class="map-food-stock ${isLow ? "is-low" : ""}">庫存 ${item.stockRemaining} ${escapeHtml(item.stockUnit)}</span>
+            </div>
+            <span class="map-food-more-hint">點擊看更多 ›</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderStoreCards() {
     if (!els.storeList) return;
 
     const countText = `${state.stores.length} 家門市`;
     if (els.storeListCount) {
-      els.storeListCount.textContent = `共 ${state.stores.length} 家門市提供庫存`;
+      els.storeListCount.textContent = `共 ${state.stores.length} 家門市提供庫存（點擊品項查看大圖與營養標示）`;
     }
     if (els.mapCountPill) {
       els.mapCountPill.textContent = countText;
@@ -266,43 +324,7 @@
         const isSelected = store.id === state.selectedStoreId;
         const isOfficial = store.sourceType === "official";
 
-        const itemsHtml = store.items
-          .map((item) => {
-            const isUrgent = item.remainingHours <= 1.5;
-            const isLow = item.stockRemaining <= 1;
-            return `
-              <div
-                class="map-food-row"
-                data-open-food="${escapeHtml(item.id)}"
-                data-food-store="${escapeHtml(store.id)}"
-                title="點擊查看商品大圖與營養標示"
-              >
-                <div class="map-food-top">
-                  <h4 class="map-food-name">${escapeHtml(item.name)}</h4>
-                  <button
-                    type="button"
-                    class="btn-food-like ${item.isLiked ? "is-liked" : ""}"
-                    data-food-id="${escapeHtml(item.id)}"
-                    aria-label="收藏 ${escapeHtml(item.name)}"
-                    aria-pressed="${item.isLiked}"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-                </div>
-                <div class="map-food-bottom">
-                  <div class="map-food-prices">
-                    <span class="map-food-sale">NT$ ${item.salePrice}</span>
-                    <span class="map-food-orig">NT$ ${item.originalPrice}</span>
-                  </div>
-                  <span class="map-food-expiry ${isUrgent ? "is-urgent" : ""}">${escapeHtml(item.remainingText)}</span>
-                  <span class="map-food-stock ${isLow ? "is-low" : ""}">庫存 ${item.stockRemaining} ${escapeHtml(item.stockUnit)}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        const itemsHtml = store.items.map((item) => renderFoodItemRow(item, store.id)).join("");
 
         return `
           <article class="map-store-card ${isSelected ? "is-selected" : ""}" data-store-id="${escapeHtml(store.id)}">
@@ -315,23 +337,20 @@
                 </svg>
                 <span>${escapeHtml(store.name)}</span>
               </div>
-              <button
-                type="button"
-                class="map-card-detail-btn"
-                data-detail-store="${escapeHtml(store.id)}"
-                aria-label="查看 ${escapeHtml(store.name)} 詳情"
-                title="查看門市與食物存放指南"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            <div class="map-card-badge-row">
-              <span class="map-source-pill ${isOfficial ? "is-official" : "is-community"}">
-                ${escapeHtml(store.sourceLabel)}
-              </span>
+              <div class="map-card-header-right">
+                <span class="map-card-total-pill">共 ${store.totalStock} 件即期食品</span>
+                <button
+                  type="button"
+                  class="map-card-detail-btn"
+                  data-detail-store="${escapeHtml(store.id)}"
+                  aria-label="查看 ${escapeHtml(store.name)} 詳情"
+                  title="查看門市明細"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <p class="map-card-meta">距離 ${store.distanceMeters}m｜${escapeHtml(store.address)}</p>
@@ -345,60 +364,90 @@
       .join("");
   }
 
-  function openStoreDetailModal(store) {
+  function openStoreDetailModal(store, initialCategory = "all") {
     if (!els.modalBackdrop || !store) return;
 
-    const isOfficial = store.sourceType === "official";
-    els.modalSourcePill.className = `map-source-pill ${isOfficial ? "is-official" : "is-community"}`;
-    els.modalSourcePill.textContent = store.sourceLabel;
+    const MODAL_CATEGORIES = ["all", "便當主食", "飯糰壽司", "麵包甜點", "輕食沙拉"];
+    let activeCategory = initialCategory;
+
     els.modalTitle.textContent = store.name;
     els.modalMeta.textContent = `${store.address}｜電話：${store.phone || "未提供"}｜距離約 ${store.distanceMeters}m`;
 
-    els.modalBody.innerHTML = `
-      ${store.items
-        .map(
-          (item) => `
-          <div
-            class="modal-food-card"
-            data-open-food="${escapeHtml(item.id)}"
-            data-food-store="${escapeHtml(store.id)}"
-            title="點擊查看商品大圖與營養標示"
-          >
-            <div class="map-food-top">
-              <h4 class="map-food-name">${escapeHtml(item.name)}（${escapeHtml(item.category)}）</h4>
-              <span class="map-food-stock ${item.stockRemaining <= 1 ? "is-low" : ""}">剩餘 ${item.stockRemaining} ${escapeHtml(item.stockUnit)}</span>
-            </div>
-            <div class="map-food-bottom">
-              <div class="map-food-prices">
-                <span class="map-food-sale">NT$ ${item.salePrice}</span>
-                <span class="map-food-orig">NT$ ${item.originalPrice}</span>
-              </div>
-              <span>${item.kcal ? `${item.kcal} kcal` : ""}</span>
-              <span class="map-food-expiry ${item.remainingHours <= 1.5 ? "is-urgent" : ""}">${escapeHtml(item.remainingText)}</span>
-            </div>
-            <p class="modal-food-tip">💡 食物存放指南：${escapeHtml(item.storageTip)}</p>
-          </div>
-        `
-        )
-        .join("")}
-      <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
-        <button type="button" class="btn-popup-detail" id="btn-modal-open-nav">
-          <span>開啟 Google Maps 導航</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
-    `;
+    const renderModalContent = () => {
+      const latestStore = state.stores.find((s) => s.id === store.id) || store;
+      const pillsHtml = MODAL_CATEGORIES.map((cat) => {
+        const count =
+          cat === "all"
+            ? latestStore.items.length
+            : latestStore.items.filter((item) => item.category === cat).length;
+        const label = cat === "all" ? `全部 (${count})` : `${cat} (${count})`;
+        const activeCls = activeCategory === cat ? "is-active" : "";
+        return `
+          <button
+            type="button"
+            class="modal-cat-pill ${activeCls}"
+            data-modal-cat="${escapeHtml(cat)}"
+            aria-pressed="${activeCategory === cat}"
+          >${escapeHtml(label)}</button>
+        `;
+      }).join("");
 
-    els.modalBody.querySelector("#btn-modal-open-nav")?.addEventListener("click", () => {
-      ui.openStoreNavigation(store);
-    });
+      const filteredItems =
+        activeCategory === "all"
+          ? latestStore.items
+          : latestStore.items.filter((item) => item.category === activeCategory);
 
-    els.modalBody.querySelectorAll("[data-open-food]").forEach((cardEl) => {
-      cardEl.addEventListener("click", () => {
-        openProductDetailFromStore(cardEl.dataset.foodStore, cardEl.dataset.openFood);
+      const listHtml =
+        filteredItems.length > 0
+          ? filteredItems.map((item) => renderFoodItemRow(item, latestStore.id)).join("")
+          : `<p class="modal-empty-cat">此門市目前沒有「${escapeHtml(activeCategory)}」類別的即期品</p>`;
+
+      els.modalBody.innerHTML = `
+        <div class="modal-category-pills" role="group" aria-label="依食品類別篩選">
+          ${pillsHtml}
+        </div>
+        <div class="modal-food-list">
+          ${listHtml}
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+          <button type="button" class="btn-popup-detail" id="btn-modal-open-nav">
+            <span>開啟 Google Maps 導航</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      `;
+
+      els.modalBody.querySelectorAll("[data-modal-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.modalCat || "all";
+          renderModalContent();
+        });
       });
-    });
 
+      els.modalBody.querySelector("#btn-modal-open-nav")?.addEventListener("click", () => {
+        ui.openStoreNavigation(latestStore);
+      });
+
+      els.modalBody.querySelectorAll("[data-food-id]").forEach((likeBtn) => {
+        likeBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const foodId = likeBtn.dataset.foodId;
+          const { isLiked } = await dataService.toggleFoodLike(foodId);
+          ui.showToast(isLiked ? "已加入個人收藏清單" : "已從個人收藏移除");
+          await refreshStores(false);
+          renderModalContent();
+        });
+      });
+
+      els.modalBody.querySelectorAll("[data-open-food]").forEach((cardEl) => {
+        cardEl.addEventListener("click", (e) => {
+          if (e.target.closest("[data-food-id]")) return;
+          openProductDetailFromStore(cardEl.dataset.foodStore, cardEl.dataset.openFood);
+        });
+      });
+    };
+
+    renderModalContent();
     els.modalBackdrop.classList.add("is-open");
   }
 
@@ -498,7 +547,6 @@
       [els.districtSelect, "district"],
       [els.chainSelect, "chain"],
       [els.categorySelect, "category"],
-      [els.sortSelect, "sortBy"],
     ].forEach(([el, key]) => {
       if (!el) return;
       el.addEventListener("change", async (e) => {
@@ -596,6 +644,16 @@
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeStoreDetailModal();
+    });
+
+    global.addEventListener("storage", (e) => {
+      if (
+        e.key === "food_rescue_user_posts" ||
+        e.key === "food_rescue_liked_items" ||
+        e.key === "food_rescue_reported_posts_v1"
+      ) {
+        refreshStores(false);
+      }
     });
   }
 

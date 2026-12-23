@@ -10,6 +10,8 @@
     chain: "all",
     sortBy: "latest",
     posts: [],
+    reportingPostId: "",
+    openCommentPostIds: new Set(),
   };
 
   const els = {};
@@ -22,10 +24,11 @@
     els.postsList = document.getElementById("community-posts-list");
     els.trendingList = document.getElementById("community-trending-list");
     els.impactCount = document.getElementById("impact-monthly-count");
-    els.modalBackdrop = document.getElementById("post-detail-modal");
-    els.modalClose = document.getElementById("post-modal-close");
-    els.modalTitle = document.getElementById("post-modal-title");
-    els.modalBody = document.getElementById("post-modal-body");
+    els.reportModalBackdrop = document.getElementById("report-post-modal");
+    els.reportModalClose = document.getElementById("report-modal-close");
+    els.reportForm = document.getElementById("report-post-form");
+    els.reportNoteInput = document.getElementById("report-note-input");
+    els.reportCancelBtn = document.getElementById("btn-report-cancel");
   }
 
   function escapeHtml(str) {
@@ -79,7 +82,7 @@
         <span class="feed-stock-pill">架上剩餘數量：${post.reportedStock} 件</span>
 
         <div class="feed-content-row">
-          <div class="feed-photo-box" data-open-post="${escapeHtml(post.id)}" title="點擊查看貼文詳情">
+          <div class="feed-photo-box">
             <img
               src="${escapeHtml(imgSrc)}"
               alt="${escapeHtml(post.foodName)}"
@@ -89,7 +92,7 @@
           </div>
 
           <div class="feed-item-details">
-            <h2 class="feed-food-title" data-open-post="${escapeHtml(post.id)}">${escapeHtml(post.foodName)}</h2>
+            <h2 class="feed-food-title">${escapeHtml(post.foodName)}</h2>
 
             <div class="feed-price-row">
               <span class="feed-price-label">特價</span>
@@ -117,15 +120,61 @@
               <span>${post.likesCount}</span>
             </button>
 
-            <button type="button" class="btn-post-detail-link" data-open-post="${escapeHtml(post.id)}">
-              查看貼文詳情
+            <button
+              type="button"
+              class="btn-post-comment ${state.openCommentPostIds.has(post.id) ? "is-open" : ""}"
+              data-toggle-comments="${escapeHtml(post.id)}"
+              aria-expanded="${state.openCommentPostIds.has(post.id)}"
+              aria-label="查看或新增留言（目前 ${post.commentsCount || 0} 則）"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>${post.commentsCount || 0}</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn-post-report ${post.isReported ? "is-reported" : ""}"
+              data-report-post="${escapeHtml(post.id)}"
+              title="${post.isReported ? "已送出檢舉，審核中" : "檢舉無關或違規內容"}"
+              ${post.isReported ? "disabled" : ""}
+            >
+              ${post.isReported ? "⚑ 已檢舉" : "⚑ 檢舉"}
             </button>
           </div>
 
-          <a href="map.html?store=${encodeURIComponent(post.storeId)}" class="feed-map-link">
-            查看門市即時庫存地圖 →
-          </a>
+          <div class="feed-footer-links">
+            <a href="map.html?store=${encodeURIComponent(post.storeId)}" class="feed-map-link">
+              查看門市即時地圖
+            </a>
+          </div>
         </div>
+
+        <section
+          class="post-comments-section"
+          data-comments-panel="${escapeHtml(post.id)}"
+          aria-label="貼文留言區"
+          ${state.openCommentPostIds.has(post.id) ? "" : "hidden"}
+        >
+          <div class="post-comments-list" data-comments-list="${escapeHtml(post.id)}"></div>
+          <form class="post-comment-form" data-comment-form="${escapeHtml(post.id)}">
+            <div class="comment-input-row">
+              <input
+                type="text"
+                class="comment-input"
+                placeholder="輸入留言，例如：感謝通報，剛去買到最後一個！"
+                maxlength="200"
+                aria-label="輸入留言內容"
+              />
+              <button type="submit" class="btn-comment-submit">送出</button>
+            </div>
+            <label class="comment-anon-label">
+              <input type="checkbox" class="comment-anon-checkbox" />
+              <span>以匿名珍食戰士身分留言</span>
+            </label>
+          </form>
+        </section>
       </article>
     `;
   }
@@ -143,6 +192,9 @@
     }
 
     els.postsList.innerHTML = state.posts.map(renderPostCard).join("");
+    state.openCommentPostIds.forEach((postId) => {
+      renderInlineComments(postId);
+    });
   }
 
   async function renderSidebar() {
@@ -161,7 +213,7 @@
               <span class="trending-rank-num">${item.rank}</span>
               <div>
                 <p class="trending-item-name">${escapeHtml(item.chain)} ${escapeHtml(item.name)}</p>
-                <p class="trending-item-meta">收藏 ${item.rescues} 次</p>
+                <p class="trending-item-meta">本週搶救 ${item.rescues} 次</p>
               </div>
             </a>
           </li>
@@ -171,56 +223,66 @@
     }
   }
 
-  function openPostDetailModal(post) {
-    if (!els.modalBackdrop || !post) return;
-    const imgSrc = post.imageUrl.startsWith("data:") ? post.imageUrl : `../${post.imageUrl}`;
-
-    els.modalTitle.textContent = `${post.storeName}・貼文詳情`;
-    els.modalBody.innerHTML = `
-      <div class="feed-post-header">
-        <div class="feed-author-wrap">
-          ${renderAvatar(post)}
-          <div>
-            <p class="feed-author-name">${escapeHtml(post.authorName)}</p>
-            <p class="feed-store-loc">${escapeHtml(post.storeName)}（距離 ${post.distanceMeters}m）</p>
-          </div>
+  function renderCommentAvatar(comment) {
+    if (comment.isAnonymous) {
+      return `
+        <div class="comment-avatar is-anon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
         </div>
-        <span class="feed-time">${escapeHtml(post.publishedAgo)}</span>
-      </div>
-
-      <div class="feed-photo-box" style="height: 200px; cursor: default;">
-        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.foodName)}" />
-      </div>
-
-      <div>
-        <h4 class="feed-food-title" style="cursor: default;">${escapeHtml(post.foodName)}</h4>
-        <div class="feed-price-row" style="margin-top: 6px;">
-          <span class="feed-price-label">特價</span>
-          <span class="feed-price-sale">NT$ ${post.salePrice}</span>
-          <span class="feed-price-orig">NT$ ${post.originalPrice}</span>
-          <span class="feed-savings-tag">省下 NT$ ${post.savedAmount}</span>
-        </div>
-        <p class="feed-quote" style="margin-top: 10px;">${escapeHtml(post.content)}</p>
-      </div>
-
-      <div class="post-sync-tags">
-        <div>🧾 <strong>省錢帳本自動識別</strong>：已識別品項「${escapeHtml(post.foodName)}」，可匯入個人帳本累積省下 NT$ ${post.savedAmount}。</div>
-        <div>📍 <strong>地圖即時同步</strong>：架上剩餘數量「${post.reportedStock} 件」同步作為門市非官方庫存參考。</div>
-      </div>
-
-      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
-        <a href="map.html?store=${encodeURIComponent(post.storeId)}" class="btn-back-home">
-          查看門市即時庫存地圖 →
-        </a>
-      </div>
-    `;
-
-    els.modalBackdrop.classList.add("is-open");
+      `;
+    }
+    if (comment.isOwnComment && ui.renderAvatarMarkup) {
+      return `<div class="comment-avatar is-user-avatar" aria-hidden="true">${ui.renderAvatarMarkup()}</div>`;
+    }
+    return `<div class="comment-avatar is-named" aria-hidden="true">${escapeHtml(String(comment.authorName || "友").slice(0, 1))}</div>`;
   }
 
-  function closePostDetailModal() {
-    if (els.modalBackdrop) {
-      els.modalBackdrop.classList.remove("is-open");
+  async function renderInlineComments(postId) {
+    const listEl = els.postsList?.querySelector(`[data-comments-list="${postId}"]`);
+    if (!listEl) return;
+    const comments = await dataService.getPostComments(postId);
+
+    const listHtml =
+      comments.length > 0
+        ? comments
+            .map(
+              (c) => `
+              <div class="post-comment-item">
+                ${renderCommentAvatar(c)}
+                <div class="comment-body-wrap">
+                  <div class="comment-meta">
+                    <span class="comment-author">${escapeHtml(c.authorName)}</span>
+                    <span class="comment-time">${escapeHtml(c.publishedAgo || "剛剛")}</span>
+                  </div>
+                  <p class="comment-text">${escapeHtml(c.content)}</p>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<p class="comment-empty-hint">目前還沒有留言，歡迎分享你的購買情報或心得！</p>`;
+
+    listEl.innerHTML = listHtml;
+  }
+
+  function openReportModal(postId) {
+    if (!els.reportModalBackdrop) return;
+    state.reportingPostId = postId;
+    if (els.reportForm) {
+      const firstRadio = els.reportForm.querySelector('input[name="reportReason"]');
+      if (firstRadio) firstRadio.checked = true;
+    }
+    if (els.reportNoteInput) els.reportNoteInput.value = "";
+    els.reportModalBackdrop.classList.add("is-open");
+  }
+
+  function closeReportModal() {
+    state.reportingPostId = "";
+    if (els.reportModalBackdrop) {
+      els.reportModalBackdrop.classList.remove("is-open");
     }
   }
 
@@ -257,11 +319,57 @@
           return;
         }
 
-        const openTrigger = e.target.closest("[data-open-post]");
-        if (openTrigger) {
-          const post = state.posts.find((p) => p.id === openTrigger.dataset.openPost);
-          openPostDetailModal(post);
+        const reportBtn = e.target.closest("[data-report-post]");
+        if (reportBtn) {
+          const postId = reportBtn.dataset.reportPost;
+          openReportModal(postId);
+          return;
         }
+
+        const commentToggle = e.target.closest("[data-toggle-comments]");
+        if (commentToggle) {
+          const postId = commentToggle.dataset.toggleComments;
+          const panel = els.postsList.querySelector(`[data-comments-panel="${postId}"]`);
+          if (!panel) return;
+          const willOpen = !state.openCommentPostIds.has(postId);
+          if (willOpen) {
+            state.openCommentPostIds.add(postId);
+            panel.hidden = false;
+            commentToggle.classList.add("is-open");
+            commentToggle.setAttribute("aria-expanded", "true");
+            await renderInlineComments(postId);
+            panel.querySelector(".comment-input")?.focus();
+          } else {
+            state.openCommentPostIds.delete(postId);
+            panel.hidden = true;
+            commentToggle.classList.remove("is-open");
+            commentToggle.setAttribute("aria-expanded", "false");
+          }
+          return;
+        }
+      });
+
+      els.postsList.addEventListener("submit", async (e) => {
+        const form = e.target.closest("[data-comment-form]");
+        if (!form) return;
+        e.preventDefault();
+        const postId = form.dataset.commentForm;
+        const input = form.querySelector(".comment-input");
+        const anonCheckbox = form.querySelector(".comment-anon-checkbox");
+        const content = input ? input.value.trim() : "";
+        if (!content) {
+          ui.showToast("請輸入留言內容");
+          input?.focus();
+          return;
+        }
+        await dataService.addPostComment(postId, {
+          content,
+          isAnonymous: Boolean(anonCheckbox?.checked),
+        });
+        if (input) input.value = "";
+        state.openCommentPostIds.add(postId);
+        await refreshPosts();
+        ui.showToast("已發布留言！");
       });
     }
 
@@ -288,16 +396,34 @@
       }
     });
 
-    if (els.modalClose) {
-      els.modalClose.addEventListener("click", closePostDetailModal);
+    if (els.reportModalClose) {
+      els.reportModalClose.addEventListener("click", closeReportModal);
     }
-    if (els.modalBackdrop) {
-      els.modalBackdrop.addEventListener("click", (e) => {
-        if (e.target === els.modalBackdrop) closePostDetailModal();
+    if (els.reportCancelBtn) {
+      els.reportCancelBtn.addEventListener("click", closeReportModal);
+    }
+    if (els.reportModalBackdrop) {
+      els.reportModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.reportModalBackdrop) closeReportModal();
+      });
+    }
+    if (els.reportForm) {
+      els.reportForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.reportingPostId) return;
+        const checked = els.reportForm.querySelector('input[name="reportReason"]:checked');
+        const reason = checked ? checked.value : "非超商即期食品或無關照片";
+        const note = els.reportNoteInput ? els.reportNoteInput.value.trim() : "";
+        await dataService.reportCommunityPost(state.reportingPostId, reason, note);
+        closeReportModal();
+        ui.showToast("已收到檢舉，經管理員審核違規後將會下架");
+        await refreshPosts();
       });
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closePostDetailModal();
+      if (e.key === "Escape") {
+        closeReportModal();
+      }
     });
   }
 
@@ -309,7 +435,8 @@
     // 每 30 秒重新計算「幾分鐘前通報」，讓動態牆時間隨現實時間流逝更新
     setInterval(() => {
       if (document.hidden) return;
-      if (els.modalBackdrop?.classList.contains("is-open")) return;
+      if (document.activeElement?.classList?.contains("comment-input")) return;
+      if (els.reportModalBackdrop?.classList.contains("is-open")) return;
       refreshPosts();
     }, 30000);
   }

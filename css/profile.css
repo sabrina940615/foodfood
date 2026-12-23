@@ -386,6 +386,18 @@
   color: var(--color-primary);
 }
 
+.profile-moderation-tag.is-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
 .profile-post-meta-status {
   font-size: 0.76rem;
   font-weight: 600;
@@ -414,7 +426,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin: 12px 0 14px;
+  margin: 12px 0 6px;
 }
 
 .profile-post-thumb {
@@ -538,6 +550,12 @@
   font-weight: 600;
 }
 
+.profile-post-pre-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
 .profile-post-footer {
   display: flex;
   align-items: center;
@@ -579,6 +597,160 @@
 .profile-stat-btn.is-liked svg {
   fill: var(--heart-active);
   stroke: var(--heart-active);
+}
+
+.profile-post-footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.btn-delete-profile-post {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-delete-profile-post:hover {
+  background: #fee2e2;
+  border-color: rgba(220, 38, 38, 0.5);
+  color: #b91c1c;
+}
+
+/* Pagination */
+.profile-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.profile-pagination[hidden] {
+  display: none;
+}
+
+.page-numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(173, 206, 210, 0.78);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.page-btn:hover:not(:disabled):not(.is-active) {
+  background: #e6f4f6;
+  border-color: var(--border-focus);
+  color: var(--color-primary-dark);
+}
+
+.page-btn.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.page-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Delete Confirm Modal */
+.delete-confirm-modal-card {
+  max-width: 390px;
+}
+
+.delete-confirm-desc {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.delete-ledger-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3f9fa;
+  border: 1px solid rgba(173, 206, 210, 0.65);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.delete-ledger-checkbox-row[hidden] {
+  display: none;
+}
+
+.delete-ledger-checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #dc2626;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-delete-cancel {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(173, 206, 210, 0.85);
+  background: #f3f8f9;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btn-delete-cancel:hover {
+  background: #e4eff1;
+}
+
+.btn-delete-confirm {
+  padding: 8px 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btn-delete-confirm:hover {
+  background: #b91c1c;
 }
 
 .btn-view-full-post {

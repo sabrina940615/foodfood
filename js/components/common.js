@@ -532,7 +532,10 @@
       <div class="food-modal-body">
         <div class="food-modal-title-row">
           <h3 id="food-modal-title" class="food-modal-title">${escapeHtmlText(item.name)}</h3>
-          ${item.category ? `<span class="food-modal-cat-pill">${escapeHtmlText(item.category)}</span>` : ""}
+          <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${item.itemSourceLabel ? `<span class="food-modal-cat-pill">${escapeHtmlText(item.itemSourceLabel)}</span>` : ""}
+            ${item.category ? `<span class="food-modal-cat-pill">${escapeHtmlText(item.category)}</span>` : ""}
+          </div>
         </div>
 
         <p class="food-modal-store-meta">

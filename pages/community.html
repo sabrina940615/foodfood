@@ -12,7 +12,7 @@
   />
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/layout.css?v=10" />
-  <link rel="stylesheet" href="../css/community.css?v=3" />
+  <link rel="stylesheet" href="../css/community.css?v=9" />
 </head>
 <body>
   <!-- 頂部導覽列（與首頁一致） -->
@@ -171,7 +171,7 @@
         <!-- 2. 本週社群爆紅即期品 TOP 5 -->
         <div class="sidebar-card">
           <h2 class="sidebar-card-title">本週社群爆紅即期品</h2>
-          <p class="trending-sub">全站愛心收藏數最多・TOP 5</p>
+          <p class="trending-sub">本週搶救人氣最高・TOP 5</p>
           <ul id="community-trending-list" class="trending-list">
             <!-- 由 community.js 動態渲染 -->
           </ul>
@@ -192,16 +192,51 @@
     </div>
   </main>
 
-  <!-- 貼文詳情彈窗（串聯記帳、地圖非官方庫存與收藏） -->
-  <div id="post-detail-modal" class="post-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
-    <div class="post-modal">
+  <!-- 檢舉貼文原因彈窗 -->
+  <div id="report-post-modal" class="post-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="post-modal report-modal">
       <div class="post-modal-header">
-        <h3 id="post-modal-title" class="post-modal-title">貼文詳情</h3>
-        <button type="button" id="post-modal-close" class="post-modal-close" aria-label="關閉視窗">✕</button>
+        <h3 id="report-modal-title" class="post-modal-title">檢舉貼文內容</h3>
+        <button type="button" id="report-modal-close" class="post-modal-close" aria-label="關閉檢舉視窗">✕</button>
       </div>
-      <div id="post-modal-body" class="post-modal-body">
-        <!-- 由 community.js 動態渲染 -->
-      </div>
+      <form id="report-post-form" class="report-modal-form">
+        <p class="report-modal-desc">請選擇檢舉原因，我們將交由管理員進行人工審核：</p>
+        <div class="report-reasons-list" role="radiogroup" aria-label="檢舉原因">
+          <label class="report-reason-option">
+            <input type="radio" name="reportReason" value="非超商即期食品或無關照片" checked />
+            <span>非超商即期食品或無關照片</span>
+          </label>
+          <label class="report-reason-option">
+            <input type="radio" name="reportReason" value="廣告推銷／詐騙／不當言論" />
+            <span>廣告推銷／詐騙／不當言論</span>
+          </label>
+          <label class="report-reason-option">
+            <input type="radio" name="reportReason" value="價格、數量或門市資訊明顯錯誤" />
+            <span>價格、數量或門市資訊明顯錯誤</span>
+          </label>
+          <label class="report-reason-option">
+            <input type="radio" name="reportReason" value="重複洗版或灌水內容" />
+            <span>重複洗版或灌水內容</span>
+          </label>
+          <label class="report-reason-option">
+            <input type="radio" name="reportReason" value="其他原因" />
+            <span>其他原因</span>
+          </label>
+        </div>
+
+        <label for="report-note-input" class="report-note-label">補充說明（選填）</label>
+        <textarea
+          id="report-note-input"
+          class="report-note-input"
+          rows="2"
+          placeholder="簡述違規或錯誤情況（選填）"
+        ></textarea>
+
+        <div class="report-modal-actions">
+          <button type="button" id="btn-report-cancel" class="btn-report-cancel">取消</button>
+          <button type="submit" id="btn-report-submit" class="btn-report-submit">送出檢舉</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -235,9 +270,9 @@
     </div>
   </footer>
 
-  <script src="../js/data/mockData.js?v=17"></script>
-  <script src="../js/services/dataService.js?v=22"></script>
-  <script src="../js/components/common.js?v=15"></script>
-  <script src="../js/pages/community.js?v=5"></script>
+  <script src="../js/data/mockData.js?v=21"></script>
+  <script src="../js/services/dataService.js?v=31"></script>
+  <script src="../js/components/common.js?v=17"></script>
+  <script src="../js/pages/community.js?v=11"></script>
 </body>
 </html>
