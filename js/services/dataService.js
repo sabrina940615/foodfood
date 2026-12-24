@@ -535,12 +535,75 @@
       const loc = FoodRescue.mockData.currentLocation;
       const likedIds = new Set(loadLikedIds());
 
+      // 地標／生活圈地理範圍對照表（以實際經緯度距離篩選，而非僅比對店名）
+      const GEO_LANDMARKS = [
+        {
+          keywords: ["台大", "臺灣大學", "台灣大學", "ntu"],
+          lat: 25.0173,
+          lng: 121.5397,
+          radius: 800,
+        },
+        {
+          keywords: ["水源", "水源市場", "水源校區", "水源宿舍", "思源街", "shuiyuan"],
+          lat: 25.0138,
+          lng: 121.5313,
+          radius: 450,
+        },
+        {
+          keywords: ["公館", "gongguan"],
+          lat: 25.0149,
+          lng: 121.5342,
+          radius: 550,
+        },
+        {
+          keywords: ["師大", "臺灣師大", "台灣師大", "ntnu"],
+          lat: 25.0243,
+          lng: 121.5290,
+          radius: 550,
+        },
+        {
+          keywords: ["溫州", "溫州街"],
+          lat: 25.0192,
+          lng: 121.5335,
+          radius: 450,
+        },
+        {
+          keywords: ["汀州", "汀州路"],
+          lat: 25.0148,
+          lng: 121.5305,
+          radius: 450,
+        },
+      ];
+
+      const matchedLandmark = q
+        ? GEO_LANDMARKS.find((lm) =>
+            lm.keywords.some((kw) => q.includes(kw) || (q.length >= 2 && kw.includes(q)))
+          )
+        : null;
+
       return buildStoreMapWithUserPosts()
         .map((store) => {
           const distanceMeters =
             loc?.lat && loc?.lng && store.lat && store.lng
               ? calcDistanceMeters(loc.lat, loc.lng, store.lat, store.lng)
               : 300;
+
+          const inLandmarkArea =
+            Boolean(matchedLandmark) &&
+            store.lat &&
+            store.lng &&
+            calcDistanceMeters(
+              matchedLandmark.lat,
+              matchedLandmark.lng,
+              store.lat,
+              store.lng
+            ) <= matchedLandmark.radius;
+
+          const storeMatchesText =
+            Boolean(q) &&
+            (store.name.toLowerCase().includes(q) ||
+              store.address.toLowerCase().includes(q) ||
+              inLandmarkArea);
 
           const matchedItems = store.items
             .filter((item) => {
@@ -550,11 +613,10 @@
                 sourceFilter === "all" || item.itemSource === sourceFilter;
               if (!matchesSource) return false;
               if (!q) return true;
+              if (storeMatchesText) return true;
               return (
                 item.name.toLowerCase().includes(q) ||
-                item.category.toLowerCase().includes(q) ||
-                store.name.toLowerCase().includes(q) ||
-                store.address.toLowerCase().includes(q)
+                item.category.toLowerCase().includes(q)
               );
             })
             .map((item) => ({
@@ -578,7 +640,13 @@
           if (store.items.length === 0) return false;
           if (district !== "all" && store.district !== district) return false;
           if (chain !== "all" && store.chain !== chain) return false;
-          if (radiusMeters > 0 && store.distanceMeters > radiusMeters) return false;
+          if (
+            !matchedLandmark &&
+            radiusMeters > 0 &&
+            store.distanceMeters > radiusMeters
+          ) {
+            return false;
+          }
           return true;
         })
         .sort((a, b) => {

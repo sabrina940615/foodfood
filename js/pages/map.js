@@ -184,6 +184,7 @@
       className: "map-store-popup",
       closeButton: false,
       closeOnClick: false,
+      focusAfterOpen: false,
       offset: [0, -48],
       maxWidth: "300px",
     })
@@ -192,8 +193,10 @@
       .addTo(state.map);
   }
 
-  function renderMapMarkers() {
+  function renderMapMarkers(options = {}) {
     if (!state.map || !global.maplibregl) return;
+    const preserveFocus = Boolean(options.preserveFocus);
+    const openPopupForActive = options.openPopup !== false;
 
     state.markers.forEach((m) => m.remove());
     state.markers = [];
@@ -238,7 +241,7 @@
       marker.getElement().style.zIndex = isActive ? "15" : "5";
       state.markers.push(marker);
 
-      if (isActive) {
+      if (isActive && openPopupForActive && !preserveFocus) {
         openStorePopup(store);
       }
     });
@@ -473,7 +476,7 @@
     }
   }
 
-  async function refreshStores() {
+  async function refreshStores(options = {}) {
     const radiusCfg = RADIUS_STEPS[state.radiusIndex];
     state.stores = await dataService.getMapStores({
       query: state.query,
@@ -493,7 +496,7 @@
     }
 
     renderStoreCards();
-    renderMapMarkers();
+    renderMapMarkers(options);
   }
 
   function selectStore(storeId, scrollIntoView = false) {
@@ -520,12 +523,28 @@
 
   function bindEvents() {
     if (els.searchInput) {
-      els.searchInput.addEventListener("input", async (e) => {
-        state.query = e.target.value;
+      let isComposing = false;
+      const runLiveSearch = async () => {
+        state.query = els.searchInput.value;
         if (els.searchClear) {
           els.searchClear.classList.toggle("is-visible", state.query.length > 0);
         }
-        await refreshStores();
+        await refreshStores({ preserveFocus: true });
+      };
+
+      els.searchInput.addEventListener("compositionstart", () => {
+        isComposing = true;
+      });
+      els.searchInput.addEventListener("compositionend", () => {
+        isComposing = false;
+        runLiveSearch();
+      });
+      els.searchInput.addEventListener("input", () => {
+        if (els.searchClear) {
+          els.searchClear.classList.toggle("is-visible", els.searchInput.value.length > 0);
+        }
+        if (isComposing) return;
+        runLiveSearch();
       });
     }
 
@@ -540,7 +559,14 @@
     }
 
     if (els.searchForm) {
-      els.searchForm.addEventListener("submit", (e) => e.preventDefault());
+      els.searchForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (els.searchInput) {
+          state.query = els.searchInput.value;
+        }
+        await refreshStores({ preserveFocus: true });
+        fitMapToStores(true);
+      });
     }
 
     [

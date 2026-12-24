@@ -74,6 +74,15 @@
   box-shadow: 0 0 0 3px rgba(126, 200, 207, 0.22);
 }
 
+.map-search-input::-webkit-search-cancel-button,
+.map-search-input::-webkit-search-decoration,
+.map-search-input::-webkit-search-results-button,
+.map-search-input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .map-search-clear {
   position: absolute;
   right: 10px;
