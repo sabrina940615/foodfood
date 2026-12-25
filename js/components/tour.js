@@ -276,6 +276,7 @@
     buildTourDom();
     currentStep = 0;
     isOpen = true;
+    overlayEl.removeAttribute("aria-hidden");
     renderStep();
     overlayEl.classList.add("is-open");
   }
@@ -283,7 +284,8 @@
   function closeTour() {
     if (!overlayEl) return;
     isOpen = false;
-    overlayEl.classList.remove("is-open");
+    overlayEl.classList.remove("is-open", "is-centered", "has-target");
+    overlayEl.setAttribute("aria-hidden", "true");
   }
 
   FoodRescue.tour = {

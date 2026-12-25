@@ -7,13 +7,20 @@
   inset: 0;
   z-index: 900;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
-  transition: opacity 260ms ease;
+  transition: opacity 260ms ease, visibility 260ms ease;
 }
 
 .tour-overlay.is-open {
   pointer-events: auto;
+  visibility: visible;
   opacity: 1;
+}
+
+.tour-overlay:not(.is-open),
+.tour-overlay:not(.is-open) * {
+  pointer-events: none !important;
 }
 
 /* 置中歡迎步驟或手機降級時的全版柔和遮罩 */
@@ -27,7 +34,7 @@
   transition: opacity 280ms ease;
 }
 
-.tour-overlay.is-centered .tour-dim-layer {
+.tour-overlay.is-open.is-centered .tour-dim-layer {
   opacity: 1;
   pointer-events: auto;
 }
